@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مهدیار | سامانهٔ مدیریت مهدکودک</title>
+  <meta name="description" content="مهدیار، سامانهٔ ساده و شاد مدیریت مهدکودک: حضور و غیاب، گروه‌بندی، شهریه، اعلان‌ها و فعالیت روزانه.">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%232563eb'/%3E%3Cpath d='M28 68V34l22 20 22-20v34' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/landing.css">
+</head>
+<body>
+<div class="page">
+
+  <!-- ================= هدر ================= -->
+  <header class="header">
+    <div class="wrap header__inner">
+      <a class="brand" href="index.html" aria-label="مهدیار، صفحهٔ اول">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19V7l8 6 8-6v12"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand__name">مهدیار</span>
+          <span class="brand__tag">همراه روزهای مهدکودک</span>
+        </span>
+      </a>
+
+      <div class="header__meta">
+        <span class="header__dot" aria-hidden="true"></span>
+        <span class="header__date" id="todayDate">امروز</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= معرفی ================= -->
+    <section class="wrap hero">
+      <div class="hero__text">
+        <span class="hero__eyebrow">
+          <span aria-hidden="true">✨</span>
+          سامانهٔ مدیریت مهدکودک
+        </span>
+
+        <h1 class="hero__title">
+          مهدیار، همراهِ<br>
+          <em>هر روزِ مهدکودک</em>
+        </h1>
+
+        <p class="hero__lead">
+          حضور و غیاب، گروه‌بندی بچه‌ها، شهریه، ورود و خروج و پیام‌ها —
+          همه یک‌جا و ساده. کافی است نقش خودت را انتخاب کنی.
+        </p>
+
+        <div class="hero__actions">
+          <a class="btn btn--green" href="#roles" data-open="child">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5S20 17 20 21"/>
+            </svg>
+            ورود کودک
+          </a>
+          <a class="btn btn--yellow" href="#roles" data-open="manager">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 15.5h4.5"/>
+            </svg>
+            ورود مدیر
+          </a>
+        </div>
+      </div>
+
+      <div class="hero__art" aria-hidden="true">
+        <svg viewBox="0 0 520 470" role="img" aria-label="خورشید، ساختمان مهدکودک و درخت">
+          <defs>
+            <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eaf2ff"/>
+              <stop offset="1" stop-color="#f8fbff"/>
+            </linearGradient>
+            <linearGradient id="roofG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f87171"/>
+              <stop offset="1" stop-color="#dc2626"/>
+            </linearGradient>
+          </defs>
+
+          <path d="M96 24h300c44 0 80 36 80 80v252c0 44-36 80-80 80H96c-44 0-80-36-80-80V104c0-44 36-80 80-80Z"
+                fill="url(#skyG)"/>
+
+          <!-- خورشید -->
+          <g stroke="#facc15" stroke-width="8" stroke-linecap="round">
+            <path d="M452 112h16M447.5 82.5l11-11M398 58V42M348.5 82.5l-11-11M344 112h-16M348.5 141.5l-11 11M398 166v16M447.5 141.5l11 11"/>
+          </g>
+          <circle cx="398" cy="112" r="40" fill="#facc15"/>
+          <circle cx="398" cy="112" r="30" fill="#fde047"/>
+
+          <!-- ابرها -->
+          <g fill="#ffffff">
+            <rect x="66" y="104" width="112" height="34" rx="17"/>
+            <circle cx="98" cy="98" r="20"/>
+            <circle cx="132" cy="90" r="26"/>
+            <circle cx="160" cy="102" r="16"/>
+          </g>
+          <g fill="#ffffff" opacity=".8">
+            <rect x="236" y="62" width="86" height="26" rx="13"/>
+            <circle cx="262" cy="58" r="15"/>
+            <circle cx="292" cy="54" r="19"/>
+          </g>
+
+          <!-- زمین -->
+          <ellipse cx="262" cy="392" rx="208" ry="34" fill="#dcfce7"/>
+          <ellipse cx="262" cy="392" rx="150" ry="20" fill="#bbf7d0"/>
+
+          <!-- درخت -->
+          <rect x="84" y="286" width="15" height="72" rx="7" fill="#a16207"/>
+          <circle cx="91" cy="268" r="34" fill="#22c55e"/>
+          <circle cx="68" cy="288" r="24" fill="#4ade80"/>
+          <circle cx="114" cy="290" r="22" fill="#16a34a"/>
+
+          <!-- ساختمان مهد -->
+          <path d="M104 200 262 110l158 90Z" fill="url(#roofG)" stroke="url(#roofG)" stroke-width="12" stroke-linejoin="round"/>
+          <rect x="126" y="192" width="272" height="168" rx="30" fill="#ffffff" stroke="#bfd5fe" stroke-width="4"/>
+          <rect x="152" y="228" width="56" height="50" rx="14" fill="#fde047"/>
+          <rect x="316" y="228" width="56" height="50" rx="14" fill="#fde047"/>
+          <rect x="234" y="272" width="60" height="88" rx="18" fill="#2563eb"/>
+          <circle cx="276" cy="318" r="4.5" fill="#bfd5fe"/>
+          <rect x="208" y="222" width="112" height="14" rx="7" fill="#dbe8fe"/>
+
+          <!-- پرچم -->
+          <path d="M262 110V64" stroke="#1d4ed8" stroke-width="6" stroke-linecap="round"/>
+          <path d="M262 64l40 12-40 12Z" fill="#22c55e"/>
+
+          <!-- ستاره‌ها -->
+          <path d="M452 236l6 14 14 6-14 6-6 14-6-14-14-6 14-6Z" fill="#facc15"/>
+          <path d="M60 176l4.5 10 10 4.5-10 4.5-4.5 10-4.5-10-10-4.5 10-4.5Z" fill="#f87171"/>
+
+          <!-- مکعب‌های رنگی -->
+          <g>
+            <rect x="384" y="330" width="58" height="58" rx="16" fill="#2563eb"/>
+            <circle cx="413" cy="359" r="13" fill="#ffffff" opacity=".9"/>
+            <rect x="318" y="352" width="52" height="52" rx="14" fill="#facc15"/>
+            <path d="M344 366l10 18h-20Z" fill="#2563eb"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ================= نقش‌ها ================= -->
+    <section class="wrap roles" id="roles">
+      <div class="section-head">
+        <div>
+          <h2>از کدام در وارد می‌شوی؟</h2>
+          <p>مهدیار دو نقش دارد؛ نقش خودت را انتخاب کن.</p>
+        </div>
+      </div>
+
+      <div class="roles__grid">
+
+        <!-- کارت کودک -->
+        <article class="role" id="role-child" data-role="child">
+          <div class="role__head">
+            <span class="role__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4.2"/>
+                <path d="M4.5 21c0-4.2 3.4-6.8 7.5-6.8s7.5 2.6 7.5 6.8"/>
+              </svg>
+            </span>
+            <div>
+              <h3 class="role__title">کودک</h3>
+              <p class="role__subtitle">ورود و خروج، شهریه و پیام به مدیر</p>
+            </div>
+          </div>
+
+          <ul class="role__list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg> ثبت ساعت ورود و خروج</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg> پرداخت شهریه همراه با عکس رسید</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg> ارسال پیام به مدیر مهد</li>
+          </ul>
+
+          <button class="btn btn--block role__toggle" type="button" data-toggle="child">ورود کودک</button>
+
+          <form class="role__form" id="form-child" novalidate>
+            <div class="field">
+              <label class="field__label" for="childName">نام و نام خانوادگی کودک</label>
+              <div class="field__control">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5S20 17 20 21"/></svg>
+                <input class="input" id="childName" name="childName" type="text" autocomplete="name" placeholder="مثلاً سارا محمدی" required>
+              </div>
+              <span class="field__error" id="childNameError" role="alert"></span>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="childPhone">شمارهٔ تماس</label>
+              <div class="field__control">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></svg>
+                <input class="input" id="childPhone" name="childPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹" maxlength="13" required>
+              </div>
+              <span class="field__error" id="childPhoneError" role="alert"></span>
+            </div>
+
+            <button class="btn btn--block" type="submit">ورود به مهدیار</button>
+            <button class="role__back" type="button" data-close="child">بازگشت</button>
+          </form>
+
+          <div class="welcome" id="welcome-child" aria-live="polite"></div>
+        </article>
+
+        <!-- کارت مدیر -->
+        <article class="role role--manager" id="role-manager" data-role="manager">
+          <div class="role__head">
+            <span class="role__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3.5" y="4" width="17" height="17" rx="4"/>
+                <path d="M9 3h6v3H9zM8 11h8M8 15.5h5"/>
+              </svg>
+            </span>
+            <div>
+              <h3 class="role__title">مدیر مهد</h3>
+              <p class="role__subtitle">حضور و غیاب، گروه‌بندی، شهریه و اعلان‌ها</p>
+            </div>
+          </div>
+
+          <ul class="role__list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg> داشبورد حاضرین و غایبین</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg> ساخت گروه و دسته‌بندی سنی</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg> پیام‌ها، شهریه و فعالیت روزانه</li>
+          </ul>
+
+          <button class="btn btn--block role__toggle" type="button" data-toggle="manager">ورود مدیر</button>
+
+          <form class="role__form" id="form-manager" novalidate>
+            <div class="field">
+              <label class="field__label" for="managerUser">نام کاربری</label>
+              <div class="field__control">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5S20 17 20 21"/></svg>
+                <input class="input" id="managerUser" name="managerUser" type="text" autocomplete="username" placeholder="نام کاربری مدیر" required>
+              </div>
+              <span class="field__error" id="managerUserError" role="alert"></span>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="managerPass">رمز عبور</label>
+              <div class="field__control">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                <input class="input" id="managerPass" name="managerPass" type="password" autocomplete="current-password" placeholder="••••••" required>
+              </div>
+              <span class="field__error" id="managerPassError" role="alert"></span>
+            </div>
+
+            <button class="btn btn--block" type="submit">ورود به پنل مدیریت</button>
+            <button class="role__back" type="button" data-close="manager">بازگشت</button>
+          </form>
+
+          <div class="welcome" id="welcome-manager" aria-live="polite"></div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ================= امکانات ================= -->
+    <section class="wrap features">
+      <div class="section-head">
+        <div>
+          <h2>همهٔ کارهای روزمرهٔ مهد، یک‌جا</h2>
+          <p>بخش‌هایی که در نسخهٔ اصلی مهدیار ساخته می‌شوند.</p>
+        </div>
+      </div>
+
+      <div class="features__grid">
+        <div class="feature">
+          <span class="feature__icon" style="--tint:#dbe8fe;--tint-fg:#1d4ed8" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M8 3v4M16 3v4M3 10h18M8.5 15l2.5 2.5L16 13"/></svg>
+          </span>
+          <div>
+            <div class="feature__title">حضور و غیاب</div>
+            <div class="feature__desc">ثبت روزانه، جدا برای هر روز</div>
+          </div>
+        </div>
+
+        <div class="feature">
+          <span class="feature__icon" style="--tint:#fef9c3;--tint-fg:#a16207" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg>
+          </span>
+          <div>
+            <div class="feature__title">گروه‌بندی</div>
+            <div class="feature__desc">دسته‌بندی خودکار بر اساس سن</div>
+          </div>
+        </div>
+
+        <div class="feature">
+          <span class="feature__icon" style="--tint:#dcfce7;--tint-fg:#15803d" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+          </span>
+          <div>
+            <div class="feature__title">ورود و خروج</div>
+            <div class="feature__desc">ساعت دقیق برای هر کودک</div>
+          </div>
+        </div>
+
+        <div class="feature">
+          <span class="feature__icon" style="--tint:#fee2e2;--tint-fg:#dc2626" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M2.5 10h19M6 15h3"/></svg>
+          </span>
+          <div>
+            <div class="feature__title">شهریه</div>
+            <div class="feature__desc">پرداخت‌کرده و پرداخت‌نکرده</div>
+          </div>
+        </div>
+
+        <div class="feature">
+          <span class="feature__icon" style="--tint:#dbe8fe;--tint-fg:#1d4ed8" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12Z"/><path d="M9 11h6M9 14.5h3.5"/></svg>
+          </span>
+          <div>
+            <div class="feature__title">اعلان‌ها</div>
+            <div class="feature__desc">پیام والدین و پاسخ مدیر</div>
+          </div>
+        </div>
+
+        <div class="feature">
+          <span class="feature__icon" style="--tint:#fef9c3;--tint-fg:#a16207" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l5 5v13H6z"/><path d="M14.5 3v5.5H20M9 13l2 2 4-4"/></svg>
+          </span>
+          <div>
+            <div class="feature__title">فعالیت روزانه</div>
+            <div class="feature__desc">یادداشت و تیک کارها</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= پایان ================= -->
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <span>مهدیار — سامانهٔ مدیریت مهدکودک</span>
+      <span>ساخته‌شده برای روزهای شادِ مهد</span>
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>
+  <span id="toastText"></span>
+</div>
+
+<script src="assets/js/jalali.js"></script>
+<script src="assets/js/landing.js"></script>
+</body>
+</html>
