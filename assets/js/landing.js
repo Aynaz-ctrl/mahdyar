@@ -288,8 +288,7 @@
           return;
         }
         saveSession('manager', data);
-        renderWelcome('manager', data);
-        toast('خوش آمدی، ' + data.name + '!');
+        window.location.href = 'dashboard.html';
       });
 
       ['managerUser', 'managerPass'].forEach((id) => {
