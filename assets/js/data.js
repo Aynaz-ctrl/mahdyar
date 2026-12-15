@@ -186,8 +186,10 @@
     const faAge = global.Jalali.toFa(child.age);
     if (group) {
       addEvent(state, 'کودکی با نام ' + child.name + ' و سن ' + faAge + ' به گروه ' + group.name + ' اضافه شد');
+      addManagerNotice(state, childAddedText(child, group));
     } else {
       addEvent(state, 'کودکی با نام ' + child.name + ' و سن ' + faAge + ' ثبت نام کرد');
+      addManagerNotice(state, 'کودک «' + child.name + '» ثبت‌نام شد؛ هنوز در هیچ گروهی قرار نگرفته است.');
     }
 
     return child;
@@ -210,6 +212,7 @@
         child.groupId = group.id;
         added.push(child);
         addEvent(state, 'کودکی با نام ' + child.name + ' و سن ' + global.Jalali.toFa(child.age) + ' به گروه ' + group.name + ' اضافه شد');
+        addManagerNotice(state, childAddedText(child, group));
       }
     });
     return added;
@@ -463,6 +466,52 @@
 
   /* ---------- پیام‌های کودک و مدیر ---------- */
 
+  /** متن خبر اضافه‌شدن کودک به یک گروه */
+  function childAddedText(child, group) {
+    return 'کودک «' + child.name + '» به گروه «' + group.name + '» اضافه شد.';
+  }
+
+  /**
+   * پیام سیستمی برای مدیر (مثلاً خبر اضافه‌شدن کودک جدید).
+   * در صفحهٔ پیام‌ها و نشان پیام‌های خوانده‌نشدهٔ پنل مدیر دیده می‌شود.
+   */
+  function addManagerNotice(state, text) {
+    if (!Array.isArray(state.messages)) state.messages = [];
+    const notice = {
+      id: nextId('m', state.messages),
+      childId: null,
+      childName: '',
+      from: 'system',
+      to: 'manager',
+      kind: 'notice',
+      text: String(text || '').trim(),
+      at: new Date().toISOString(),
+      unread: true
+    };
+    state.messages.push(notice);
+    return notice;
+  }
+
+  /** پیام‌های سیستمی مدیر، تازه‌ترین اول */
+  function noticesForManager(state) {
+    return (state.messages || [])
+      .filter((m) => m && m.kind === 'notice' && m.to === 'manager')
+      .slice()
+      .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+  }
+
+  /** علامت‌زدن همهٔ پیام‌های سیستمی به‌عنوان خوانده‌شده */
+  function markNoticesRead(state) {
+    let changed = false;
+    (state.messages || []).forEach((m) => {
+      if (m && m.kind === 'notice' && m.to === 'manager' && m.unread) {
+        m.unread = false;
+        changed = true;
+      }
+    });
+    return changed;
+  }
+
   /** پیام کودک به مدیر */
   function sendChildMessage(state, child, text) {
     if (!Array.isArray(state.messages)) state.messages = [];
@@ -621,6 +670,9 @@
     findOtherChild: findOtherChild,
     updateChild: updateChild,
     sendChildMessage: sendChildMessage,
+    addManagerNotice: addManagerNotice,
+    noticesForManager: noticesForManager,
+    markNoticesRead: markNoticesRead,
     sendManagerReply: sendManagerReply,
     conversationFor: conversationFor,
     unreadForManager: unreadForManager,

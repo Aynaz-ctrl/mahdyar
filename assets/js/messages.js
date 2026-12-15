@@ -60,12 +60,57 @@
     }
   }
 
+  /* ---------- اعلان‌های ثبت‌نام (پیام سیستمی به مدیر) ---------- */
+  function renderNotices() {
+    const box = $('#noticeBox');
+    const list = $('#noticeList');
+    if (!list) return;
+    const notices = MahdyarData.noticesForManager(state);
+    list.innerHTML = '';
+    if (box) box.hidden = !notices.length;
+    if (!notices.length) return;
+
+    notices.forEach((notice) => {
+      const item = document.createElement('li');
+      item.className = 'notice' + (newIds[notice.id] ? ' notice--new' : '');
+      item.dataset.kind = 'notice';
+
+      const icon = document.createElement('span');
+      icon.className = 'notice__icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.4 3.2-5.3 6.5-5.3s5.9 1.9 6.5 5.3"/><path d="M19 8v6M16 11h6"/></svg>';
+
+      const text = document.createElement('p');
+      text.className = 'notice__text';
+      text.textContent = notice.text;
+
+      const meta = document.createElement('time');
+      meta.className = 'notice__time num';
+      meta.textContent = notice.at
+        ? Jalali.formatDate(new Date(notice.at)) + ' ' + Jalali.formatTime(new Date(notice.at))
+        : '';
+
+      item.append(icon, text, meta);
+
+      if (newIds[notice.id]) {
+        const tag = document.createElement('span');
+        tag.className = 'conv__new';
+        tag.textContent = 'جدید';
+        item.appendChild(tag);
+      }
+
+      list.appendChild(item);
+    });
+  }
+
   /* ---------- رندر گفتگوها ---------- */
   function render() {
     renderBadge();
+    renderNotices();
 
     const list = $('#convList');
     const empty = $('#messagesEmpty');
+    const hasNotices = MahdyarData.noticesForManager(state).length > 0;
     if (list) {
       list.innerHTML = '';
 
@@ -75,7 +120,7 @@
       children.sort((a, b) => latestAt(b).localeCompare(latestAt(a)));
 
       if (!children.length) {
-        if (empty) empty.hidden = false;
+        if (empty) empty.hidden = hasNotices;
       } else {
         if (empty) empty.hidden = true;
         children.forEach((child) => list.appendChild(buildConversation(child)));
@@ -90,6 +135,7 @@
       MahdyarData.conversationChildren(state).forEach((child) => {
         if (MahdyarData.markConversationRead(state, child.id)) changed = true;
       });
+      if (MahdyarData.markNoticesRead(state)) changed = true;
       if (changed) MahdyarData.saveState(state);
       newIds = {};
       renderBadge();
