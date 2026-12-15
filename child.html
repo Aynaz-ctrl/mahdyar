@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>صفحهٔ کودک | مهدیار</title>
+  <meta name="description" content="صفحهٔ کودک در مهدیار: فرستادن عکس پرداخت شهریه و دیدن پیام‌های مدیر.">
+  <meta name="theme-color" content="#1445d6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%232563eb'/%3E%3Cpath d='M28 68V34l22 20 22-20v34' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/child.css">
+</head>
+<body>
+<div class="child-page">
+
+  <header class="child-header">
+    <a class="child-brand" href="index.html" aria-label="مهدیار، صفحهٔ اول">
+      <span class="child-brand__mark" aria-hidden="true">م</span>
+      <span class="child-brand__name">مهدیار</span>
+    </a>
+    <span class="child-header__date num" id="todayLine">امروز</span>
+  </header>
+
+  <main class="child-main">
+
+    <!-- بدون ورود کودک -->
+    <section class="child-card child-guest" id="guestBox" hidden>
+      <h1 class="child-title">اول وارد شو</h1>
+      <p class="child-text">برای دیدن صفحهٔ کودک باید در صفحهٔ اول با نقش «کودک» ثبت‌نام یا وارد شوی.</p>
+      <a class="btn btn--blue child-btn" href="index.html">رفتن به صفحهٔ اول</a>
+    </section>
+
+    <!-- صفحهٔ کودک -->
+    <section id="childBox" hidden>
+      <div class="child-hello">
+        <h1 class="child-title">سلام، <span id="childHelloName">کودک</span>! 👋</h1>
+        <div class="child-chips">
+          <span class="chip" id="childGroupChip">گروه: بدون گروه</span>
+          <span class="chip num" id="childAgeChip">سن: ۰ سال</span>
+        </div>
+      </div>
+
+      <!-- وضعیت شهریه -->
+      <section class="child-card" aria-label="وضعیت شهریه">
+        <div class="child-card__head">
+          <h2 class="child-card__title">شهریه</h2>
+          <span class="child-status" id="tuitionStatus">پرداخت نشده</span>
+        </div>
+        <p class="child-text" id="tuitionHint"></p>
+
+        <div class="child-receipt" id="receiptBox" hidden>
+          <img class="child-receipt__img" id="receiptPreview" alt="عکس پرداخت شهریه">
+          <div class="child-receipt__meta">
+            <span id="receiptDate" class="num"></span>
+            <a class="child-receipt__link" id="receiptZoom" href="#" target="_blank" rel="noopener">دیدن اندازهٔ بزرگ</a>
+          </div>
+        </div>
+
+        <form id="form-receipt" novalidate>
+          <label class="child-label" id="uploadLabel" for="receiptFile">عکس پرداخت شهریه را انتخاب کن</label>
+          <input class="child-file" id="receiptFile" name="receiptFile" type="file" accept="image/*">
+          <div class="child-newpreview" id="newPreview" hidden>
+            <img id="newPreviewImg" alt="پیش‌نمایش عکس انتخاب‌شده">
+            <span class="child-newpreview__text">عکس انتخاب شد؛ برای فرستادن روی دکمه بزن.</span>
+          </div>
+          <span class="field__error" id="receiptError" role="alert"></span>
+          <button class="btn child-btn" type="submit" id="receiptSubmit">فرستادن عکس پرداخت</button>
+        </form>
+      </section>
+
+      <!-- پیام‌های مدیر -->
+      <section class="child-card" aria-label="پیام‌های مدیر">
+        <h2 class="child-card__title">پیام‌های مدیر</h2>
+        <div class="child-msgs" id="childMessages"></div>
+        <p class="child-empty" id="childMessagesEmpty" hidden>هنوز پیامی از مدیر نیامده است.</p>
+      </section>
+
+      <button class="child-logout" type="button" id="childLogout">خروج و بازگشت به صفحهٔ اول</button>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastText"></span>
+</div>
+
+<script src="assets/js/jalali.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/child.js"></script>
+</body>
+</html>

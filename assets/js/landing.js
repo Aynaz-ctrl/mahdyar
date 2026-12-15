@@ -229,6 +229,14 @@
       chips.appendChild(chip);
     });
 
+    let go = null;
+    if (role === 'child') {
+      go = document.createElement('a');
+      go.className = 'btn role__go';
+      go.href = 'child.html';
+      go.textContent = 'رفتن به صفحهٔ کودک (فرستادن عکس شهریه)';
+    }
+
     const back = document.createElement('button');
     back.type = 'button';
     back.className = 'role__back';
@@ -240,7 +248,8 @@
       toast('از حساب خارج شدی.');
     });
 
-    box.append(badge, title, text, chips, back);
+    if (go) box.append(badge, title, text, chips, go, back);
+    else box.append(badge, title, text, chips, back);
     el.classList.remove('role--open');
     el.classList.add('role--done');
   }

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>شهریه | مهدیار</title>
+  <meta name="description" content="مدیریت شهریهٔ کودکان به تفکیک گروه، مشاهدهٔ عکس رسید پرداخت و ارسال پیام تشکر یا یادآوری در مهدیار.">
+  <meta name="theme-color" content="#1445d6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%232563eb'/%3E%3Cpath d='M28 68V34l22 20 22-20v34' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/checkin.css">
+  <link rel="stylesheet" href="assets/css/attendance.css">
+  <link rel="stylesheet" href="assets/css/tuition.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= سایدبار ================= -->
+  <aside class="sidebar" aria-label="منوی پنل مدیریت">
+    <a class="sidebar__brand" href="dashboard.html" aria-label="مهدیار، خانهٔ مهدکودک">
+      <span class="sidebar__mark" aria-hidden="true">م</span>
+      <span class="sidebar__name">مهدیار</span>
+    </a>
+
+    <ul class="sidebar__menu">
+      <li>
+        <button class="sidebar__item" type="button" data-menu="home">خانه</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="children">لیست کودکان</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="groups">گروه‌ها</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="attendance">حضور و غیاب</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="checkin">ورود و خروج</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="activities">فعالیت روزانه</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="tuition" aria-current="page">شهریه</button>
+      </li>
+    </ul>
+
+    <div class="sidebar__bottom">
+      <ul class="sidebar__menu" style="margin:0">
+        <li>
+          <button class="sidebar__item sidebar__item--later" type="button" data-menu="messages">
+            <span>پیام‌ها</span>
+            <span class="badge num" id="unreadBadge" hidden>۰</span>
+          </button>
+        </li>
+      </ul>
+
+      <button class="sidebar__logout" type="button" id="logoutBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10"/>
+        </svg>
+        خروج به صفحهٔ اول
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= محتوای شهریه ================= -->
+  <main class="main">
+    <header class="page-head">
+      <h1 class="page-head__title">شهریه</h1>
+      <p class="page-head__date" id="todayLine">امروز</p>
+    </header>
+
+    <!-- حالت ۱: انتخاب گروه -->
+    <section id="tuitionGroupsView" aria-label="انتخاب گروه">
+      <div class="att-stats">
+        <div class="att-stat att-stat--present">
+          <strong class="att-stat__num num" id="tuitionPaidCount">۰</strong>
+          <span class="att-stat__label">پرداخت کرده</span>
+        </div>
+        <div class="att-stat att-stat--absent">
+          <strong class="att-stat__num num" id="tuitionUnpaidCount">۰</strong>
+          <span class="att-stat__label">پرداخت نکرده</span>
+        </div>
+      </div>
+
+      <p class="checkin-hint">گروه را انتخاب کن تا وضعیت شهریهٔ بچه‌هایش را ببینی.</p>
+
+      <div class="group-pick" id="tuitionGroupCards"></div>
+
+      <div class="checkin-empty" id="tuitionEmpty" hidden>
+        <p>هنوز گروهی ساخته نشده است و کودکی هم ثبت نام نکرده.</p>
+        <p class="checkin-empty__sub">
+          از صفحهٔ اول (نقش کودک) یا صفحهٔ «لیست کودکان» کودک ثبت‌نام کن،
+          بعد در <button type="button" class="inline-link" data-menu="groups">صفحهٔ گروه‌ها</button> گروه بساز.
+        </p>
+      </div>
+    </section>
+
+    <!-- حالت ۲: اعضای یک گروه -->
+    <section id="tuitionMembersView" class="members-card" hidden aria-label="شهریهٔ اعضای گروه">
+      <div class="members-top">
+        <button type="button" class="back-link" id="tuitionBack">← همهٔ گروه‌ها</button>
+      </div>
+
+      <div class="members-head">
+        <h2 class="members-title" id="tuitionGroupTitle">گروه</h2>
+        <span class="members-count num" id="tuitionGroupCount">۰ کودک</span>
+      </div>
+
+      <div class="att-stats att-stats--group">
+        <div class="att-stat att-stat--present">
+          <strong class="att-stat__num num" id="tuitionGroupPaid">۰</strong>
+          <span class="att-stat__label">پرداخت کرده</span>
+        </div>
+        <div class="att-stat att-stat--absent">
+          <strong class="att-stat__num num" id="tuitionGroupUnpaid">۰</strong>
+          <span class="att-stat__label">پرداخت نکرده</span>
+        </div>
+      </div>
+
+      <p class="att-note">کودکی که شهریه را پرداخت کند عکس رسید را از صفحهٔ کودک می‌فرستد و عکسش همین‌جا نمایش داده می‌شود. برای پرداخت‌کرده‌ها پیام تشکر و برای پرداخت‌نکرده‌ها پیام یادآوری بفرست.</p>
+
+      <div class="table-scroll">
+        <table class="checkin-table tuition-table">
+          <thead>
+            <tr>
+              <th scope="col">نام کودک</th>
+              <th scope="col">شهریه</th>
+              <th scope="col">عکس رسید</th>
+              <th scope="col">پیام</th>
+            </tr>
+          </thead>
+          <tbody id="tuitionRows"></tbody>
+        </table>
+      </div>
+
+      <p class="members-empty" id="tuitionMembersEmpty" hidden>هنوز کودکی در این گروه نیست.</p>
+    </section>
+  </main>
+</div>
+
+<!-- پنجرهٔ نمایش بزرگ عکس رسید -->
+<div class="receipt-modal" id="receiptModal" hidden role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+  <div class="receipt-modal__box">
+    <div class="receipt-modal__head">
+      <h3 class="receipt-modal__title" id="receiptTitle">عکس رسید پرداخت</h3>
+      <button type="button" class="receipt-modal__close" id="receiptClose" aria-label="بستن">×</button>
+    </div>
+    <img class="receipt-modal__img" id="receiptImg" alt="عکس رسید پرداخت شهریه">
+    <p class="receipt-modal__meta num" id="receiptMeta"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastText"></span>
+</div>
+
+<script src="assets/js/jalali.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/tuition.js"></script>
+</body>
+</html>

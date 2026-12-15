@@ -17,7 +17,8 @@
       activities: [],
       events: [],
       messages: [],
-      daily: {}
+      daily: {},
+      tuition: {}
     };
   }
 
@@ -55,7 +56,8 @@
       activities: Array.isArray(parsed.activities) ? parsed.activities : [],
       events: Array.isArray(parsed.events) ? parsed.events : [],
       messages: Array.isArray(parsed.messages) ? parsed.messages : [],
-      daily: parsed.daily && typeof parsed.daily === 'object' ? parsed.daily : {}
+      daily: parsed.daily && typeof parsed.daily === 'object' ? parsed.daily : {},
+      tuition: parsed.tuition && typeof parsed.tuition === 'object' ? parsed.tuition : {}
     };
   }
 
@@ -78,8 +80,10 @@
   function saveState(state) {
     try {
       global.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
     } catch (e) {
-      /* بی‌اهمیت: صفحه با دادهٔ حافظه ادامه می‌دهد. */
+      /* بی‌اهمیت: صفحه با دادهٔ حافظه ادامه می‌دهد؛ در ذخیرهٔ عکس از false استفاده می‌شود. */
+      return false;
     }
   }
 
@@ -341,6 +345,82 @@
     return state;
   }
 
+  /* ---------- شهریه ---------- */
+
+  const TUITION_MESSAGES = {
+    thanks: 'از اینکه شهریه را پرداخت کردید سپاسگزاریم. ممنون از همراهی شما.',
+    reminder: 'یادآوری: لطفاً شهریه را پرداخت کنید و عکس رسید را در صفحهٔ کودک بفرستید.'
+  };
+
+  /** رکورد شهریهٔ یک کودک (بدون ساختن رکورد در حافظه) */
+  function getTuition(state, childId) {
+    return (state.tuition && state.tuition[childId]) || {};
+  }
+
+  function tuitionRecord(state, childId) {
+    if (!state.tuition || typeof state.tuition !== 'object') state.tuition = {};
+    if (!state.tuition[childId]) state.tuition[childId] = {};
+    return state.tuition[childId];
+  }
+
+  /** ثبت پرداخت: paid=true پرداخت کرده، paid=false پرداخت نکرده */
+  function setTuitionPaid(state, child, paid) {
+    child.tuitionPaid = Boolean(paid);
+    const rec = tuitionRecord(state, child.id);
+    rec.paid = Boolean(paid);
+    rec.paidAt = paid ? new Date().toISOString() : null;
+    if (!paid) rec.photo = null;
+    addEvent(state, 'شهریهٔ ' + child.name + (paid ? ' پرداخت شد' : ' پرداخت‌نشده شد'));
+    return state;
+  }
+
+  /** ثبت عکس رسید پرداخت که کودک فرستاده است */
+  function setTuitionPhoto(state, child, dataUrl) {
+    child.tuitionPaid = true;
+    const rec = tuitionRecord(state, child.id);
+    rec.paid = true;
+    rec.paidAt = new Date().toISOString();
+    rec.photo = dataUrl;
+    rec.photoAt = new Date().toISOString();
+    addEvent(state, child.name + ' عکس پرداخت شهریه را فرستاد');
+    return state;
+  }
+
+  /** ارسال پیام تشکر یا یادآوری برای کودک و ذخیره در پیام‌ها */
+  function sendTuitionMessage(state, child, type) {
+    if (!Array.isArray(state.messages)) state.messages = [];
+    const text = TUITION_MESSAGES[type] || TUITION_MESSAGES.thanks;
+    const message = {
+      id: nextId('m', state.messages),
+      childId: child.id,
+      childName: child.name,
+      from: 'manager',
+      kind: type,
+      text: text,
+      at: new Date().toISOString(),
+      unread: false
+    };
+    state.messages.push(message);
+    const rec = tuitionRecord(state, child.id);
+    if (type === 'thanks') rec.thanksAt = message.at;
+    else rec.reminderAt = message.at;
+    addEvent(state, (type === 'thanks' ? 'پیام تشکر شهریه برای ' : 'پیام یادآوری شهریه برای ') + child.name + ' فرستاده شد');
+    return message;
+  }
+
+  /** پیام‌های شهریه (تشکر/یادآوری) یک کودک */
+  function tuitionMessagesFor(state, childId) {
+    return (state.messages || []).filter((m) =>
+      m && m.childId === childId && (m.kind === 'thanks' || m.kind === 'reminder')
+    );
+  }
+
+  function tuitionStats(state, children) {
+    const list = children || state.children || [];
+    const paid = list.filter((c) => c.tuitionPaid).length;
+    return { count: list.length, paid: paid, unpaid: list.length - paid };
+  }
+
   /* ---------- خلاصهٔ آماری ---------- */
 
   function summary(state, key) {
@@ -397,6 +477,12 @@
     addActivity: addActivity,
     setActivityDone: setActivityDone,
     removeActivity: removeActivity,
+    getTuition: getTuition,
+    setTuitionPaid: setTuitionPaid,
+    setTuitionPhoto: setTuitionPhoto,
+    sendTuitionMessage: sendTuitionMessage,
+    tuitionMessagesFor: tuitionMessagesFor,
+    tuitionStats: tuitionStats,
     summary: summary
   };
 })(window);

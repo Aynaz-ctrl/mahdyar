@@ -12,11 +12,11 @@
     groups: 'groups.html',
     attendance: 'attendance.html',
     checkin: 'checkin.html',
-    activities: 'activities.html'
+    activities: 'activities.html',
+    tuition: 'tuition.html'
   };
 
   const LABELS = {
-    tuition: 'شهریه',
     messages: 'پیام‌ها'
   };
 
