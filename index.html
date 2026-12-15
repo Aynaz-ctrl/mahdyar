@@ -190,6 +190,15 @@
             </div>
 
             <div class="field">
+              <label class="field__label" for="childAge">سن (سال)</label>
+              <div class="field__control">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                <input class="input" id="childAge" name="childAge" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۴" maxlength="2" required>
+              </div>
+              <span class="field__error" id="childAgeError" role="alert"></span>
+            </div>
+
+            <div class="field">
               <label class="field__label" for="childPhone">شمارهٔ تماس</label>
               <div class="field__control">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></svg>
@@ -198,7 +207,7 @@
               <span class="field__error" id="childPhoneError" role="alert"></span>
             </div>
 
-            <button class="btn btn--block" type="submit">ورود به مهدیار</button>
+            <button class="btn btn--block" type="submit">ثبت‌نام و ورود به مهدیار</button>
             <button class="role__back" type="button" data-close="child">بازگشت</button>
           </form>
 
@@ -345,6 +354,7 @@
 </div>
 
 <script src="assets/js/jalali.js"></script>
+<script src="assets/js/data.js"></script>
 <script src="assets/js/landing.js"></script>
 </body>
 </html>

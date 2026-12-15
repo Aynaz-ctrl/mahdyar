@@ -5,12 +5,15 @@
   'use strict';
 
   const SESSION_KEY = 'mahdyar:session';
-  const PAGES = { home: 'dashboard.html', children: 'children.html' };
+  const PAGES = {
+    home: 'dashboard.html',
+    children: 'children.html',
+    groups: 'groups.html',
+    checkin: 'checkin.html'
+  };
 
   const LABELS = {
-    groups: 'گروه‌ها',
     attendance: 'حضور و غیاب',
-    checkin: 'ورود و خروج',
     activities: 'فعالیت روزانه',
     tuition: 'شهریه',
     messages: 'پیام‌ها'
@@ -100,7 +103,12 @@
       tbody.appendChild(tr);
     });
 
-    if (empty) empty.hidden = list.length > 0;
+    if (empty) {
+      empty.textContent = query
+        ? 'کودکی با این نام پیدا نشد.'
+        : 'هنوز کودکی ثبت نام نکرده است. از صفحهٔ اول یا دکمهٔ «افزودن کودک» ثبت‌نام کنید.';
+      empty.hidden = list.length > 0;
+    }
   }
 
   /* ---------- منو و خروج ---------- */
@@ -142,7 +150,7 @@
   function fillGroupOptions() {
     const select = $('#newChildGroup');
     if (!select) return;
-    select.innerHTML = '<option value="">بدون گروه</option>';
+    select.innerHTML = '<option value="auto">تشخیص خودکار با توجه به سن</option><option value="">بدون گروه</option>';
     state.groups.forEach((group) => {
       const option = document.createElement('option');
       option.value = group.id;
@@ -227,7 +235,7 @@
       name: nameValue,
       age: ageValue,
       phone: phoneValue,
-      groupId: groupSelect && groupSelect.value ? groupSelect.value : null
+      groupId: groupSelect ? groupSelect.value : 'auto'
     };
   }
 
@@ -240,21 +248,16 @@
       return;
     }
 
-    state.children.push({
-      id: MahdyarData.nextId('c', state.children),
-      name: data.name,
-      age: data.age,
-      phone: data.phone,
-      groupId: data.groupId,
-      present: false,
-      exited: false,
-      tuitionPaid: false
-    });
+    const child = MahdyarData.addChild(state, data);
     MahdyarData.saveState(state);
 
     closeModal();
     renderRows();
-    toast('کودک «' + data.name + '» با موفقیت اضافه شد.');
+    if (child.groupId) {
+      toast('کودک «' + child.name + '» به گروه ' + MahdyarData.groupName(state, child) + ' اضافه شد.');
+    } else {
+      toast('کودک «' + child.name + '» با موفقیت اضافه شد.');
+    }
   }
 
   function bindModal() {

@@ -1,52 +1,22 @@
 /* ==========================================================================
-   مهدیار — دادهٔ نمونه و لایهٔ ذخیره‌سازی
-   اعداد نمونه با صفحهٔ «خانهٔ مهدکودک» هم‌خوان‌اند:
-   ۱۲ کودک · ۶ حاضر · ۶ غایب · ۱ خارج‌شده · ۴ شهریهٔ پرداخت‌نشده · ۱ پیام خوانده‌نشده
-   و فهرست کودکان با صفحهٔ «لیست کودکان» هم‌خوان است.
+   مهدیار — داده و ذخیره‌سازی
+   همه‌چیز از کودکانی می‌آید که واقعاً ثبت نام کرده‌اند؛ هیچ دادهٔ نمونه‌ای
+   از پیش ساخته نمی‌شود. رکوردهای ورود و خروج و گروه‌ها به همین لیست وصل‌اند.
    ========================================================================== */
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'mahdyar:data:v2';
+  const STORAGE_KEY = 'mahdyar:data:v3';
 
-  function seed() {
+  function emptyState() {
     return {
       kindergarten: 'مهدکودک مهدیار',
-      groups: [
-        { id: 'pish1', name: 'پیش‌۱', minAge: 6, maxAge: 8 }
-      ],
-      children: [
-        // بدون گروه — ۶ کودک
-        { id: 'c1', name: 'آرشا احمدی', age: 3, phone: '09121000001', groupId: null, present: true, exited: false, tuitionPaid: true },
-        { id: 'c2', name: 'مهسا رضایی', age: 3, phone: '09121000002', groupId: null, present: true, exited: false, tuitionPaid: false },
-        { id: 'c3', name: 'کیان موسوی', age: 4, phone: '09121000003', groupId: null, present: true, exited: false, tuitionPaid: true },
-        { id: 'c4', name: 'نیکا حسینی', age: 4, phone: '09121000004', groupId: null, present: true, exited: true, tuitionPaid: true },
-        { id: 'c5', name: 'پارمیس کاظمی', age: 5, phone: '09121000005', groupId: null, present: false, exited: false, tuitionPaid: false },
-        { id: 'c6', name: 'علی شریفی', age: 5, phone: '09121000006', groupId: null, present: false, exited: false, tuitionPaid: true },
-
-        // گروه پیش‌۱ — ۶ کودک، ۲ حاضر
-        { id: 'c7', name: 'یاسمن نوری', age: 6, phone: '09121000007', groupId: 'pish1', present: false, exited: false, tuitionPaid: true },
-        { id: 'c8', name: 'دانیال صادقی', age: 6, phone: '09121000008', groupId: 'pish1', present: false, exited: false, tuitionPaid: false },
-        { id: 'c9', name: 'سینا جعفری', age: 8, phone: '09121000009', groupId: 'pish1', present: true, exited: false, tuitionPaid: true },
-        { id: 'c10', name: 'ترانه فلاحی', age: 8, phone: '09121000010', groupId: 'pish1', present: true, exited: false, tuitionPaid: true },
-        { id: 'c11', name: 'هومن قربانی', age: 7, phone: '09121000011', groupId: 'pish1', present: false, exited: false, tuitionPaid: false },
-        { id: 'c12', name: 'ستایش یوسفی', age: 7, phone: '09121000012', groupId: 'pish1', present: false, exited: false, tuitionPaid: true }
-      ],
-      activities: [
-        { id: 'a1', title: 'نقاشی', description: 'نقاشی آزاد با مداد شمعی', done: true },
-        { id: 'a2', title: 'بازی گروهی', description: 'بازی دایره‌ای در حیاط', done: false }
-      ],
-      events: [
-        { id: 'e1', text: 'کودکی با نام سینا جعفری و سن ۸ به گروه پیش‌۱ اضافه شد', time: '۲۲:۱۹' },
-        { id: 'e2', text: 'کودکی با نام ترانه فلاحی و سن ۸ به گروه پیش‌۱ اضافه شد', time: '۲۲:۱۹' },
-        { id: 'e3', text: 'کودکی با نام هومن قربانی و سن ۷ به گروه پیش‌۱ اضافه شد', time: '۲۲:۱۹' },
-        { id: 'e4', text: 'کودکی با نام ستایش یوسفی و سن ۷ به گروه پیش‌۱ اضافه شد', time: '۲۲:۱۹' },
-        { id: 'e5', text: 'کودکی با نام دانیال صادقی و سن ۶ به گروه پیش‌۱ اضافه شد', time: '۲۲:۱۹' },
-        { id: 'e6', text: 'کودکی با نام یاسمن نوری و سن ۶ به گروه پیش‌۱ اضافه شد', time: '۲۲:۱۹' }
-      ],
-      messages: [
-        { id: 'm1', childId: 'c9', parent: 'خانم جعفری', text: 'سلام، سینا امروز بعد از ناهار حالش خوب نبود؛ لطفاً حواستان باشد.', unread: true }
-      ]
+      children: [],
+      groups: [],
+      activities: [],
+      events: [],
+      messages: [],
+      daily: {}
     };
   }
 
@@ -54,19 +24,28 @@
     return JSON.parse(JSON.stringify(value));
   }
 
+  function normalizeState(parsed) {
+    const base = emptyState();
+    if (!parsed || typeof parsed !== 'object') return base;
+    return {
+      kindergarten: parsed.kindergarten || base.kindergarten,
+      children: Array.isArray(parsed.children) ? parsed.children : [],
+      groups: Array.isArray(parsed.groups) ? parsed.groups : [],
+      activities: Array.isArray(parsed.activities) ? parsed.activities : [],
+      events: Array.isArray(parsed.events) ? parsed.events : [],
+      messages: Array.isArray(parsed.messages) ? parsed.messages : [],
+      daily: parsed.daily && typeof parsed.daily === 'object' ? parsed.daily : {}
+    };
+  }
+
   function getState() {
     try {
       const raw = global.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.children) && Array.isArray(parsed.groups)) {
-          return parsed;
-        }
-      }
+      if (raw) return normalizeState(JSON.parse(raw));
     } catch (e) {
-      /* ذخیره‌سازی محلی در دسترس نیست؛ از دادهٔ نمونه استفاده می‌شود. */
+      /* ذخیره‌سازی محلی در دسترس نیست؛ با حافظهٔ خالی ادامه می‌دهیم. */
     }
-    return seed();
+    return emptyState();
   }
 
   function saveState(state) {
@@ -83,10 +62,10 @@
     } catch (e) {
       /* بی‌اهمیت */
     }
-    return seed();
+    return emptyState();
   }
 
-  /** شناسهٔ یکتای بعدی برای کودک */
+  /** شناسهٔ یکتای بعدی برای هر نوع آیتم */
   function nextId(prefix, list) {
     let max = 0;
     (list || []).forEach((item) => {
@@ -96,35 +75,91 @@
     return prefix + (max + 1);
   }
 
-  /** خلاصهٔ آماری داشبورد خانه */
-  function summary(state) {
-    const children = state.children || [];
-    const total = children.length;
-    const present = children.filter((c) => c.present).length;
-    const absent = total - present;
-    const exited = children.filter((c) => c.present && c.exited).length;
-    const unpaidTuition = children.filter((c) => !c.tuitionPaid).length;
-    const unreadMessages = (state.messages || []).filter((m) => m.unread).length;
-
-    return {
-      total: total,
-      present: present,
-      absent: absent,
-      exited: exited,
-      unpaidTuition: unpaidTuition,
-      unreadMessages: unreadMessages,
-      children: children
-    };
+  function normalizeName(value) {
+    return String(value || '').replace(/\s+/g, ' ').trim().replace(/ي/g, 'ی').replace(/ك/g, 'ک');
   }
 
-  /** آمار هر گروه: تعداد اعضا و حاضرها */
-  function groupStats(state, group) {
-    const members = (state.children || []).filter((c) => c.groupId === group.id);
-    return {
-      members: members,
-      count: members.length,
-      present: members.filter((c) => c.present).length
+  function normalizePhone(value) {
+    return String(value || '').replace(/[^\d]/g, '');
+  }
+
+  function pad(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function nowTime() {
+    const now = new Date();
+    return pad(now.getHours()) + ':' + pad(now.getMinutes());
+  }
+
+  function dayKey(date) {
+    return global.Jalali.dayKey(date || new Date());
+  }
+
+  /** افزودن رویداد به ابتدای لیست آخرین رویدادها */
+  function addEvent(state, text, time) {
+    if (!Array.isArray(state.events)) state.events = [];
+    state.events.unshift({
+      id: nextId('e', state.events),
+      text: text,
+      time: time || nowTime(),
+      at: new Date().toISOString()
+    });
+    if (state.events.length > 40) state.events.length = 40;
+  }
+
+  /* ---------- کودکان ---------- */
+
+  /** پیدا کردن کودکی که قبلاً با همین نام و شماره ثبت نام کرده است */
+  function findChild(state, name, phone) {
+    const n = normalizeName(name);
+    const p = normalizePhone(phone);
+    return (state.children || []).find((c) =>
+      normalizeName(c.name) === n && normalizePhone(c.phone) === p
+    ) || null;
+  }
+
+  /** گروهی که محدودهٔ سنی‌اش شامل این سن باشد */
+  function groupForAge(state, age) {
+    return (state.groups || []).find((g) => age >= g.minAge && age <= g.maxAge) || null;
+  }
+
+  /**
+   * ثبت کودک جدید.
+   * groupId === 'auto' یا undefined → گروه بر اساس سن خودکار انتخاب می‌شود.
+   * groupId === '' یا null → با عضویت در هیچ گروهی («بدون گروه»).
+   */
+  function addChild(state, data) {
+    if (!Array.isArray(state.children)) state.children = [];
+    const age = parseInt(data.age, 10);
+    let group = null;
+
+    if (data.groupId === undefined || data.groupId === 'auto') {
+      group = groupForAge(state, age);
+    } else if (data.groupId) {
+      group = (state.groups || []).find((g) => g.id === data.groupId) || null;
+    }
+
+    const child = {
+      id: nextId('c', state.children),
+      name: normalizeName(data.name),
+      age: age,
+      phone: normalizePhone(data.phone),
+      groupId: group ? group.id : null,
+      registeredAt: new Date().toISOString(),
+      tuitionPaid: Boolean(data.tuitionPaid)
     };
+
+    state.children.push(child);
+
+    const faAge = global.Jalali.toFa(child.age);
+    if (group) {
+      addEvent(state, 'کودکی با نام ' + child.name + ' و سن ' + faAge + ' به گروه ' + group.name + ' اضافه شد');
+    } else {
+      addEvent(state, 'کودکی با نام ' + child.name + ' و سن ' + faAge + ' ثبت نام کرد');
+    }
+
+    return child;
   }
 
   /** نام گروه یک کودک؛ اگر گروه ندارد: «بدون گروه» */
@@ -134,16 +169,141 @@
     return group ? group.name : 'بدون گروه';
   }
 
+  /* ---------- گروه‌ها ---------- */
+
+  /** افزودن کودکانی که هنوز گروه ندارند و سنشان در محدودهٔ گروه است */
+  function autoAssign(state, group) {
+    const added = [];
+    (state.children || []).forEach((child) => {
+      if (!child.groupId && child.age >= group.minAge && child.age <= group.maxAge) {
+        child.groupId = group.id;
+        added.push(child);
+        addEvent(state, 'کودکی با نام ' + child.name + ' و سن ' + global.Jalali.toFa(child.age) + ' به گروه ' + group.name + ' اضافه شد');
+      }
+    });
+    return added;
+  }
+
+  function createGroup(state, data) {
+    if (!Array.isArray(state.groups)) state.groups = [];
+    const minAge = parseInt(data.minAge, 10);
+    const maxAge = parseInt(data.maxAge, 10);
+    const group = {
+      id: nextId('g', state.groups),
+      name: normalizeName(data.name),
+      minAge: minAge,
+      maxAge: maxAge
+    };
+    state.groups.push(group);
+    addEvent(state, 'گروه «' + group.name + '» برای ' + global.Jalali.toFa(minAge) + ' تا ' + global.Jalali.toFa(maxAge) + ' سال ساخته شد');
+    autoAssign(state, group);
+    return group;
+  }
+
+  /** کودکانی که سنشان در محدودهٔ گروه است ولی هنوز عضو گروهی نیستند */
+  function candidatesForGroup(state, minAge, maxAge) {
+    return (state.children || []).filter((c) =>
+      !c.groupId && c.age >= minAge && c.age <= maxAge
+    );
+  }
+
+  function groupStats(state, group, key) {
+    const k = key || dayKey();
+    const ck = (state.daily && state.daily[k] && state.daily[k].checkin) || {};
+    const members = (state.children || []).filter((c) => c.groupId === group.id);
+    return {
+      members: members,
+      count: members.length,
+      present: members.filter((c) => ck[c.id] && ck[c.id].in).length
+    };
+  }
+
+  /* ---------- ورود و خروج روزانه ---------- */
+
+  function getDay(state, key) {
+    const k = key || dayKey();
+    if (!state.daily) state.daily = {};
+    if (!state.daily[k]) state.daily[k] = { checkin: {} };
+    if (!state.daily[k].checkin) state.daily[k].checkin = {};
+    return state.daily[k];
+  }
+
+  function getCheckin(state, childId, key) {
+    const k = key || dayKey();
+    const day = state.daily && state.daily[k];
+    return (day && day.checkin && day.checkin[childId]) || {};
+  }
+
+  /** ثبت یا پاک‌کردن ورود/خروج یک کودک در یک روز */
+  function setCheckin(state, child, field, checked, key) {
+    const k = key || dayKey();
+    const day = getDay(state, k);
+    const rec = day.checkin[child.id] || (day.checkin[child.id] = {});
+
+    if (checked) {
+      rec[field] = nowTime();
+      addEvent(state, 'کودک ' + child.name + ' ساعت ' + global.Jalali.toFa(rec[field]) + (field === 'in' ? ' وارد شد' : ' خارج شد'));
+    } else {
+      delete rec[field];
+      // با لغو ورود، خروج همان روز هم بی‌معنا می‌شود
+      if (field === 'in') delete rec.out;
+      if (!rec.in && !rec.out) delete day.checkin[child.id];
+    }
+    return state;
+  }
+
+  /* ---------- خلاصهٔ آماری ---------- */
+
+  function summary(state, key) {
+    const k = key || dayKey();
+    const children = state.children || [];
+    const total = children.length;
+    const ck = (state.daily && state.daily[k] && state.daily[k].checkin) || {};
+
+    let present = 0;
+    let exited = 0;
+    children.forEach((c) => {
+      const rec = ck[c.id];
+      if (rec && rec.in) {
+        present += 1;
+        if (rec.out) exited += 1;
+      }
+    });
+
+    return {
+      total: total,
+      present: present,
+      absent: total - present,
+      exited: exited,
+      unpaidTuition: children.filter((c) => !c.tuitionPaid).length,
+      unreadMessages: (state.messages || []).filter((m) => m.unread).length,
+      children: children
+    };
+  }
+
   global.MahdyarData = {
     STORAGE_KEY: STORAGE_KEY,
-    seed: seed,
+    emptyState: emptyState,
     clone: clone,
     getState: getState,
     saveState: saveState,
     reset: reset,
     nextId: nextId,
-    summary: summary,
+    normalizeName: normalizeName,
+    normalizePhone: normalizePhone,
+    dayKey: dayKey,
+    addEvent: addEvent,
+    findChild: findChild,
+    groupForAge: groupForAge,
+    addChild: addChild,
+    groupName: groupName,
+    autoAssign: autoAssign,
+    createGroup: createGroup,
+    candidatesForGroup: candidatesForGroup,
     groupStats: groupStats,
-    groupName: groupName
+    getDay: getDay,
+    getCheckin: getCheckin,
+    setCheckin: setCheckin,
+    summary: summary
   };
 })(window);

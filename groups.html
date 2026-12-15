@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>گروه‌ها | مهدیار</title>
+  <meta name="description" content="ساخت گروه و دسته‌بندی سنی کودکان ثبت‌نام‌شده در مهدیار.">
+  <meta name="theme-color" content="#1445d6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%232563eb'/%3E%3Cpath d='M28 68V34l22 20 22-20v34' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/groups.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= سایدبار ================= -->
+  <aside class="sidebar" aria-label="منوی پنل مدیریت">
+    <a class="sidebar__brand" href="dashboard.html" aria-label="مهدیار، خانهٔ مهدکودک">
+      <span class="sidebar__mark" aria-hidden="true">م</span>
+      <span class="sidebar__name">مهدیار</span>
+    </a>
+
+    <ul class="sidebar__menu">
+      <li>
+        <button class="sidebar__item" type="button" data-menu="home">خانه</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="children">لیست کودکان</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="groups" aria-current="page">گروه‌ها</button>
+      </li>
+      <li>
+        <button class="sidebar__item sidebar__item--later" type="button" data-menu="attendance">حضور و غیاب</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="checkin">ورود و خروج</button>
+      </li>
+      <li>
+        <button class="sidebar__item sidebar__item--later" type="button" data-menu="activities">فعالیت روزانه</button>
+      </li>
+      <li>
+        <button class="sidebar__item sidebar__item--later" type="button" data-menu="tuition">شهریه</button>
+      </li>
+    </ul>
+
+    <div class="sidebar__bottom">
+      <ul class="sidebar__menu" style="margin:0">
+        <li>
+          <button class="sidebar__item sidebar__item--later" type="button" data-menu="messages">
+            <span>پیام‌ها</span>
+            <span class="badge num" id="unreadBadge" hidden>۰</span>
+          </button>
+        </li>
+      </ul>
+
+      <button class="sidebar__logout" type="button" id="logoutBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10"/>
+        </svg>
+        خروج به صفحهٔ اول
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= محتوای گروه‌ها ================= -->
+  <main class="main">
+    <header class="page-head">
+      <h1 class="page-head__title">گروه‌ها</h1>
+      <p class="page-head__date" id="todayLine">امروز</p>
+    </header>
+
+    <!-- ساخت گروه -->
+    <section class="card-box group-new" aria-label="ساخت گروه جدید">
+      <h2 class="box-title">ساخت گروه جدید</h2>
+      <p class="box-hint">نام گروه و محدودهٔ سنی را بنویس؛ سایت خودش بچه‌های ثبت‌نام‌شده‌ای را که هنوز گروه ندارند و سنشان در این محدوده است نشان می‌دهد و با تأیید، عضو گروه می‌کند.</p>
+
+      <form id="form-group" novalidate>
+        <div class="group-form-row">
+          <div class="field">
+            <label class="field__label" for="groupName">نام گروه</label>
+            <div class="field__control">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg>
+              <input class="input" id="groupName" name="groupName" type="text" placeholder="مثلاً پیش‌۲" autocomplete="off" required>
+            </div>
+            <span class="field__error" id="groupNameError" role="alert"></span>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="groupMinAge">از سن (سال)</label>
+            <div class="field__control">
+              <input class="input input--plain" id="groupMinAge" name="groupMinAge" type="text" inputmode="numeric" placeholder="۴" maxlength="2" autocomplete="off" required>
+            </div>
+            <span class="field__error" id="groupMinAgeError" role="alert"></span>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="groupMaxAge">تا سن (سال)</label>
+            <div class="field__control">
+              <input class="input input--plain" id="groupMaxAge" name="groupMaxAge" type="text" inputmode="numeric" placeholder="۶" maxlength="2" autocomplete="off" required>
+            </div>
+            <span class="field__error" id="groupMaxAgeError" role="alert"></span>
+          </div>
+        </div>
+
+        <div class="candidates" id="candidatesBox">
+          <div class="candidates__title">کودکان مناسب این محدودهٔ سنی:</div>
+          <div class="candidates__list" id="candidatesList">
+            <span class="candidates__empty">محدودهٔ سنی را وارد کن.</span>
+          </div>
+        </div>
+
+        <button class="btn btn--blue btn--rect" type="submit">تأیید و ساخت گروه</button>
+      </form>
+    </section>
+
+    <!-- لیست گروه‌ها -->
+    <section class="groups-list-wrap" aria-label="گروه‌های ساخته‌شده">
+      <h2 class="box-title">گروه‌های ساخته‌شده</h2>
+      <div class="groups-grid" id="groupsList"></div>
+      <p class="empty-note" id="groupsEmpty" hidden>هنوز گروهی ساخته نشده است.</p>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastText"></span>
+</div>
+
+<script src="assets/js/jalali.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/groups.js"></script>
+</body>
+</html>

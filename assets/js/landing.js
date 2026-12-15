@@ -11,7 +11,7 @@
       label: 'کودک',
       panel: 'داشبورد کودک',
       title: (n) => 'خوش آمدی، ' + n + '!',
-      text: 'اطلاعات ورودت ثبت شد. از داشبورد کودک می‌توانی ساعت ورود و خروج را ببینی، شهریه را همراه عکس رسید ثبت کنی و به مدیر پیام بدهی.'
+      text: 'ثبت‌نامت کامل شد و اطلاعاتت در لیست کودکان مهد ثبت شد؛ مدیر مهد آن را می‌بیند. بار بعد که وارد شوی همین حساب شناخته می‌شود.'
     },
     manager: {
       label: 'مدیر مهد',
@@ -105,8 +105,10 @@
 
   function validateChild() {
     const name = $('#childName');
+    const age = $('#childAge');
     const phone = $('#childPhone');
     const nameErr = $('#childNameError');
+    const ageErr = $('#childAgeError');
     const phoneErr = $('#childPhoneError');
     let ok = true;
 
@@ -121,6 +123,14 @@
       clearError(name, nameErr);
     }
 
+    const ageValue = parseInt(Jalali.toEn(age.value).trim(), 10);
+    if (!ageValue || ageValue < 1 || ageValue > 12) {
+      setError(age, ageErr, 'سن را بین ۱ تا ۱۲ سال بنویس.');
+      ok = false;
+    } else {
+      clearError(age, ageErr);
+    }
+
     const phoneValue = normalizePhone(phone.value);
     if (!phoneValue) {
       setError(phone, phoneErr, 'شمارهٔ تماس لازم است.');
@@ -132,7 +142,7 @@
       clearError(phone, phoneErr);
     }
 
-    return ok ? { name: nameValue, phone: phoneValue } : null;
+    return ok ? { name: nameValue, age: ageValue, phone: phoneValue } : null;
   }
 
   function validateManager() {
@@ -167,7 +177,10 @@
       localStorage.setItem(SESSION_KEY, JSON.stringify({
         role: role,
         name: data.name,
+        age: data.age || null,
         phone: data.phone || null,
+        childId: data.childId || null,
+        groupName: data.groupName || null,
         at: new Date().toISOString()
       }));
     } catch (e) {
@@ -199,11 +212,17 @@
 
     const chips = document.createElement('div');
     chips.className = 'welcome__meta';
-    [
+    const chipLabels = [
       'امروز: ' + Jalali.formatDate(now),
-      'نقش: ' + meta.label,
-      'صفحهٔ بعد: ' + meta.panel
-    ].forEach((label) => {
+      'نقش: ' + meta.label
+    ];
+    if (role === 'child') {
+      chipLabels.push('گروه: ' + (data.groupName || 'بدون گروه'));
+      chipLabels.push('ثبت‌نام در لیست کودکان ✓');
+    } else {
+      chipLabels.push('صفحهٔ بعد: ' + meta.panel);
+    }
+    chipLabels.forEach((label) => {
       const chip = document.createElement('span');
       chip.className = 'chip';
       chip.textContent = label;
@@ -243,7 +262,15 @@
       button.addEventListener('click', () => closeRole(button.dataset.close));
     });
 
-    // ارقام فارسی در فیلد شماره
+    // ارقام فارسی در فیلدهای سن و شماره
+    const age = $('#childAge');
+    if (age) {
+      age.addEventListener('input', () => {
+        const converted = Jalali.toEn(age.value).replace(/[^\d]/g, '').slice(0, 2);
+        if (converted !== age.value) age.value = converted;
+      });
+    }
+
     const phone = $('#childPhone');
     if (phone) {
       phone.addEventListener('input', () => {
@@ -262,12 +289,35 @@
           if (first) first.focus();
           return;
         }
-        saveSession('child', data);
-        renderWelcome('child', data);
-        toast('خوش آمدی، ' + data.name + '!');
+
+        // ثبت‌نام در مخزن مرکزی: کودکی که قبلاً با همین نام و شماره ثبت شده، تکراری اضافه نمی‌شود.
+        const state = MahdyarData.getState();
+        let child = MahdyarData.findChild(state, data.name, data.phone);
+        const isNew = !child;
+        if (!child) {
+          child = MahdyarData.addChild(state, {
+            name: data.name,
+            age: data.age,
+            phone: data.phone,
+            groupId: 'auto'
+          });
+          MahdyarData.saveState(state);
+        }
+
+        const sessionData = {
+          name: child.name,
+          age: child.age,
+          phone: child.phone,
+          childId: child.id,
+          groupName: MahdyarData.groupName(state, child)
+        };
+
+        saveSession('child', sessionData);
+        renderWelcome('child', sessionData);
+        toast(isNew ? 'ثبت‌نام شدی، ' + child.name + '!' : 'خوش آمدی، ' + child.name + '!');
       });
 
-      ['childName', 'childPhone'].forEach((id) => {
+      ['childName', 'childAge', 'childPhone'].forEach((id) => {
         const input = document.getElementById(id);
         if (!input) return;
         input.addEventListener('input', () => {

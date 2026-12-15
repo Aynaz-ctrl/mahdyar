@@ -6,12 +6,15 @@
 
   const SESSION_KEY = 'mahdyar:session';
 
-  const PAGES = { home: 'dashboard.html', children: 'children.html' };
+  const PAGES = {
+    home: 'dashboard.html',
+    children: 'children.html',
+    groups: 'groups.html',
+    checkin: 'checkin.html'
+  };
 
   const LABELS = {
-    groups: 'گروه‌ها',
     attendance: 'حضور و غیاب',
-    checkin: 'ورود و خروج',
     activities: 'فعالیت روزانه',
     tuition: 'شهریه',
     messages: 'پیام‌ها'
