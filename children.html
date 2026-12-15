@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لیست کودکان | مهدیار</title>
+  <meta name="description" content="لیست کودکان مهدکودک در مهدیار: نام، سن، شماره تماس و گروه.">
+  <meta name="theme-color" content="#1445d6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%232563eb'/%3E%3Cpath d='M28 68V34l22 20 22-20v34' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/children.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= سایدبار ================= -->
+  <aside class="sidebar" aria-label="منوی پنل مدیریت">
+    <a class="sidebar__brand" href="dashboard.html" aria-label="مهدیار، خانهٔ مهدکودک">
+      <span class="sidebar__mark" aria-hidden="true">م</span>
+      <span class="sidebar__name">مهدیار</span>
+    </a>
+
+    <ul class="sidebar__menu">
+      <li>
+        <button class="sidebar__item" type="button" data-menu="home">خانه</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="children" aria-current="page">لیست کودکان</button>
+      </li>
+      <li>
+        <button class="sidebar__item sidebar__item--later" type="button" data-menu="groups">گروه‌ها</button>
+      </li>
+      <li>
+        <button class="sidebar__item sidebar__item--later" type="button" data-menu="attendance">حضور و غیاب</button>
+      </li>
+      <li>
+        <button class="sidebar__item sidebar__item--later" type="button" data-menu="checkin">ورود و خروج</button>
+      </li>
+      <li>
+        <button class="sidebar__item sidebar__item--later" type="button" data-menu="activities">فعالیت روزانه</button>
+      </li>
+      <li>
+        <button class="sidebar__item sidebar__item--later" type="button" data-menu="tuition">شهریه</button>
+      </li>
+    </ul>
+
+    <div class="sidebar__bottom">
+      <ul class="sidebar__menu" style="margin:0">
+        <li>
+          <button class="sidebar__item sidebar__item--later" type="button" data-menu="messages">
+            <span>پیام‌ها</span>
+            <span class="badge num" id="unreadBadge" hidden>۰</span>
+          </button>
+        </li>
+      </ul>
+
+      <button class="sidebar__logout" type="button" id="logoutBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10"/>
+        </svg>
+        خروج به صفحهٔ اول
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= محتوای لیست کودکان ================= -->
+  <main class="main">
+    <header class="page-head">
+      <h1 class="page-head__title">لیست کودکان</h1>
+      <p class="page-head__date" id="todayLine">امروز</p>
+    </header>
+
+    <section class="children-card" aria-label="لیست کودکان">
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+          </svg>
+          <input class="input search__input" id="searchInput" type="search" placeholder="جست‌وجوی نام کودک" aria-label="جست‌وجوی نام کودک" autocomplete="off">
+        </div>
+
+        <button class="btn btn--blue btn--rect" type="button" id="addChildBtn">
+          <span aria-hidden="true">+</span>
+          افزودن کودک
+        </button>
+      </div>
+
+      <div class="table-scroll">
+        <table class="child-table">
+          <thead>
+            <tr>
+              <th scope="col">نام کودک</th>
+              <th scope="col">سن</th>
+              <th scope="col">شماره تماس</th>
+              <th scope="col">گروه</th>
+            </tr>
+          </thead>
+          <tbody id="childRows"></tbody>
+        </table>
+      </div>
+
+      <p class="table-empty" id="tableEmpty" hidden>کودکی با این نام پیدا نشد.</p>
+    </section>
+  </main>
+</div>
+
+<!-- ================= پنجرهٔ افزودن کودک ================= -->
+<div class="modal" id="childModal" hidden>
+  <div class="modal__backdrop" data-modal-close></div>
+  <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="childModalTitle">
+    <div class="modal__head">
+      <h2 class="modal__title" id="childModalTitle">افزودن کودک</h2>
+      <button class="modal__close" type="button" data-modal-close aria-label="بستن">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <form id="form-child" novalidate>
+      <div class="field">
+        <label class="field__label" for="newChildName">نام و نام خانوادگی کودک</label>
+        <div class="field__control">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5S20 17 20 21"/></svg>
+          <input class="input" id="newChildName" name="newChildName" type="text" placeholder="مثلاً آرشا احمدی" autocomplete="off" required>
+        </div>
+        <span class="field__error" id="newChildNameError" role="alert"></span>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label class="field__label" for="newChildAge">سن (سال)</label>
+          <div class="field__control">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <input class="input" id="newChildAge" name="newChildAge" type="text" inputmode="numeric" placeholder="۴" maxlength="2" autocomplete="off" required>
+          </div>
+          <span class="field__error" id="newChildAgeError" role="alert"></span>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="newChildPhone">شماره تماس</label>
+          <div class="field__control">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></svg>
+            <input class="input" id="newChildPhone" name="newChildPhone" type="tel" inputmode="numeric" placeholder="۰۹۱۲۳۴۵۶۷۸۹" maxlength="11" autocomplete="off" required>
+          </div>
+          <span class="field__error" id="newChildPhoneError" role="alert"></span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="newChildGroup">گروه</label>
+        <select class="input select" id="newChildGroup" name="newChildGroup">
+          <option value="">بدون گروه</option>
+        </select>
+        <span class="field__error"></span>
+      </div>
+
+      <div class="modal__actions">
+        <button class="btn btn--blue btn--rect" type="submit">ثبت کودک</button>
+        <button class="btn btn--ghost btn--rect" type="button" data-modal-close>انصراف</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastText"></span>
+</div>
+
+<script src="assets/js/jalali.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/children.js"></script>
+</body>
+</html>

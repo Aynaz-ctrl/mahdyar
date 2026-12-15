@@ -6,8 +6,9 @@
 
   const SESSION_KEY = 'mahdyar:session';
 
+  const PAGES = { home: 'dashboard.html', children: 'children.html' };
+
   const LABELS = {
-    children: 'لیست کودکان',
     groups: 'گروه‌ها',
     attendance: 'حضور و غیاب',
     checkin: 'ورود و خروج',
@@ -193,6 +194,10 @@
       button.addEventListener('click', () => {
         const key = button.dataset.menu;
         if (key === 'home') return;
+        if (PAGES[key]) {
+          window.location.href = PAGES[key];
+          return;
+        }
         toast('بخش «' + (LABELS[key] || key) + '» هنوز ساخته نشده است.');
       });
     });
