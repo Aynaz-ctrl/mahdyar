@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>خانهٔ مهدکودک | مهدیار</title>
+  <meta name="description" content="خانهٔ مهدکودک در مهدیار: آمار حاضرین و غایبین، گروه‌ها، فعالیت‌های امروز و آخرین رویدادها.">
+  <meta name="theme-color" content="#1445d6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%232563eb'/%3E%3Cpath d='M28 68V34l22 20 22-20v34' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= سایدبار ================= -->
+  <aside class="sidebar" aria-label="منوی پنل مدیریت">
+    <a class="sidebar__brand" href="dashboard.html" aria-label="مهدیار، خانهٔ مهدکودک">
+      <span class="sidebar__mark" aria-hidden="true">م</span>
+      <span class="sidebar__name">مهدیار</span>
+    </a>
+
+    <ul class="sidebar__menu">
+      <li>
+        <button class="sidebar__item" type="button" data-menu="home" aria-current="page">خانه</button>
+      </li>
+      <li>
+        <button class="sidebar__item sidebar__item--later" type="button" data-menu="children">لیست کودکان</button>
+      </li>
+      <li>
+        <button class="sidebar__item sidebar__item--later" type="button" data-menu="groups">گروه‌ها</button>
+      </li>
+      <li>
+        <button class="sidebar__item sidebar__item--later" type="button" data-menu="attendance">حضور و غیاب</button>
+      </li>
+      <li>
+        <button class="sidebar__item sidebar__item--later" type="button" data-menu="checkin">ورود و خروج</button>
+      </li>
+      <li>
+        <button class="sidebar__item sidebar__item--later" type="button" data-menu="activities">فعالیت روزانه</button>
+      </li>
+      <li>
+        <button class="sidebar__item sidebar__item--later" type="button" data-menu="tuition">شهریه</button>
+      </li>
+    </ul>
+
+    <div class="sidebar__bottom">
+      <ul class="sidebar__menu" style="margin:0">
+        <li>
+          <button class="sidebar__item sidebar__item--later" type="button" data-menu="messages">
+            <span>پیام‌ها</span>
+            <span class="badge num" id="unreadBadge" hidden>۰</span>
+          </button>
+        </li>
+      </ul>
+
+      <button class="sidebar__logout" type="button" id="logoutBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10"/>
+        </svg>
+        خروج به صفحهٔ اول
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= محتوای خانه ================= -->
+  <main class="main">
+    <header class="page-head">
+      <h1 class="page-head__title">خانهٔ مهدکودک</h1>
+      <p class="page-head__date" id="todayLine">امروز</p>
+    </header>
+
+    <!-- کارت‌های آماری -->
+    <section class="kpis" aria-label="آمار امروز">
+      <article class="kpi kpi--blue">
+        <span class="kpi__value num" id="statTotal">۰</span>
+        <span class="kpi__label">کل کودکان</span>
+      </article>
+      <article class="kpi kpi--green">
+        <span class="kpi__value num" id="statPresent">۰</span>
+        <span class="kpi__label">حاضر امروز</span>
+      </article>
+      <article class="kpi kpi--red">
+        <span class="kpi__value num" id="statAbsent">۰</span>
+        <span class="kpi__label">غایب امروز</span>
+      </article>
+      <article class="kpi kpi--navy">
+        <span class="kpi__value num" id="statExited">۰</span>
+        <span class="kpi__label">خارج شده‌اند</span>
+      </article>
+      <article class="kpi kpi--yellow">
+        <span class="kpi__value num" id="statUnpaid">۰</span>
+        <span class="kpi__label">شهریه پرداخت‌نشده</span>
+      </article>
+      <article class="kpi kpi--red kpi--message">
+        <span class="kpi__value num" id="statUnread">۰</span>
+        <span class="kpi__label">پیام خوانده‌نشده</span>
+      </article>
+    </section>
+
+    <!-- گروه‌ها و فعالیت‌های امروز -->
+    <section class="panels">
+      <article class="panel">
+        <div class="panel__head">
+          <h2 class="panel__title">گروه‌ها</h2>
+          <button class="panel__link" type="button" data-menu="attendance">حضور و غیاب ←</button>
+        </div>
+        <div class="group-list" id="groupList"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel__head">
+          <h2 class="panel__title">فعالیت‌های امروز</h2>
+          <button class="panel__link" type="button" data-menu="activities">همه ←</button>
+        </div>
+        <div class="activity-list" id="activityList"></div>
+      </article>
+    </section>
+
+    <!-- آخرین رویدادها -->
+    <section class="events" aria-label="آخرین رویدادها">
+      <h2 class="events__title">آخرین رویدادها</h2>
+      <ul class="event-list" id="eventList"></ul>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastText"></span>
+</div>
+
+<script src="assets/js/jalali.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/dashboard.js"></script>
+</body>
+</html>
