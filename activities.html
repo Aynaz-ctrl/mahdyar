@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>فعالیت روزانه | مهدیار</title>
+  <meta name="description" content="ثبت فعالیت‌های روزانهٔ مهدکودک و علامت‌زدن انجام‌شدن هر فعالیت در مهدیار.">
+  <meta name="theme-color" content="#1445d6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%232563eb'/%3E%3Cpath d='M28 68V34l22 20 22-20v34' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/activities.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= سایدبار ================= -->
+  <aside class="sidebar" aria-label="منوی پنل مدیریت">
+    <a class="sidebar__brand" href="dashboard.html" aria-label="مهدیار، خانهٔ مهدکودک">
+      <span class="sidebar__mark" aria-hidden="true">م</span>
+      <span class="sidebar__name">مهدیار</span>
+    </a>
+
+    <ul class="sidebar__menu">
+      <li>
+        <button class="sidebar__item" type="button" data-menu="home">خانه</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="children">لیست کودکان</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="groups">گروه‌ها</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="attendance">حضور و غیاب</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="checkin">ورود و خروج</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="activities" aria-current="page">فعالیت روزانه</button>
+      </li>
+      <li>
+        <button class="sidebar__item sidebar__item--later" type="button" data-menu="tuition">شهریه</button>
+      </li>
+    </ul>
+
+    <div class="sidebar__bottom">
+      <ul class="sidebar__menu" style="margin:0">
+        <li>
+          <button class="sidebar__item sidebar__item--later" type="button" data-menu="messages">
+            <span>پیام‌ها</span>
+            <span class="badge num" id="unreadBadge" hidden>۰</span>
+          </button>
+        </li>
+      </ul>
+
+      <button class="sidebar__logout" type="button" id="logoutBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10"/>
+        </svg>
+        خروج به صفحهٔ اول
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= محتوای فعالیت روزانه ================= -->
+  <main class="main">
+    <header class="page-head">
+      <h1 class="page-head__title">فعالیت روزانه</h1>
+      <p class="page-head__date" id="todayLine">امروز</p>
+    </header>
+
+    <!-- ثبت فعالیت جدید -->
+    <section class="card-box act-new" aria-label="ثبت فعالیت جدید">
+      <h2 class="box-title">ثبت فعالیت جدید</h2>
+      <p class="box-hint">فعالیت امروز را یادداشت کن؛ بعد با ✓ (انجام شد) یا ✕ (انجام نشد) وضعیت هر فعالیت را مشخص کن.</p>
+
+      <form id="form-activity" novalidate>
+        <div class="field">
+          <label class="field__label" for="activityTitle">عنوان فعالیت</label>
+          <div class="field__control">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <input class="input" id="activityTitle" name="activityTitle" type="text" placeholder="مثلاً نقاشی با آبرنگ" autocomplete="off" required>
+          </div>
+          <span class="field__error" id="activityTitleError" role="alert"></span>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="activityDesc">یادداشت (اختیاری)</label>
+          <textarea class="input act-textarea" id="activityDesc" name="activityDesc" rows="3" placeholder="مثلاً در گروه پروانه‌ها با رنگ‌های شاد انجام شد"></textarea>
+        </div>
+
+        <button class="btn btn--blue btn--rect" type="submit">ثبت فعالیت</button>
+      </form>
+    </section>
+
+    <!-- لیست فعالیت‌های امروز -->
+    <section class="act-list-wrap" aria-label="فعالیت‌های امروز">
+      <div class="act-list-head">
+        <h2 class="box-title">فعالیت‌های امروز</h2>
+        <span class="act-count num" id="actCount">۰ فعالیت</span>
+      </div>
+
+      <div class="act-list" id="activityRows"></div>
+
+      <p class="act-empty" id="activityEmpty" hidden>هنوز فعالیتی برای امروز ثبت نشده است. اولین فعالیت را از فرم بالا اضافه کن.</p>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastText"></span>
+</div>
+
+<script src="assets/js/jalali.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/activities.js"></script>
+</body>
+</html>

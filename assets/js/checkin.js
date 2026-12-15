@@ -12,12 +12,12 @@
     home: 'dashboard.html',
     children: 'children.html',
     groups: 'groups.html',
-    checkin: 'checkin.html'
+    attendance: 'attendance.html',
+    checkin: 'checkin.html',
+    activities: 'activities.html'
   };
 
   const LABELS = {
-    attendance: 'حضور و غیاب',
-    activities: 'فعالیت روزانه',
     tuition: 'شهریه',
     messages: 'پیام‌ها'
   };

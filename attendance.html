@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>حضور و غیاب | مهدیار</title>
+  <meta name="description" content="ثبت روزانهٔ حضور و غیاب کودکان به تفکیک گروه در مهدیار.">
+  <meta name="theme-color" content="#1445d6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%232563eb'/%3E%3Cpath d='M28 68V34l22 20 22-20v34' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/checkin.css">
+  <link rel="stylesheet" href="assets/css/attendance.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= سایدبار ================= -->
+  <aside class="sidebar" aria-label="منوی پنل مدیریت">
+    <a class="sidebar__brand" href="dashboard.html" aria-label="مهدیار، خانهٔ مهدکودک">
+      <span class="sidebar__mark" aria-hidden="true">م</span>
+      <span class="sidebar__name">مهدیار</span>
+    </a>
+
+    <ul class="sidebar__menu">
+      <li>
+        <button class="sidebar__item" type="button" data-menu="home">خانه</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="children">لیست کودکان</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="groups">گروه‌ها</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="attendance" aria-current="page">حضور و غیاب</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="checkin">ورود و خروج</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-menu="activities">فعالیت روزانه</button>
+      </li>
+      <li>
+        <button class="sidebar__item sidebar__item--later" type="button" data-menu="tuition">شهریه</button>
+      </li>
+    </ul>
+
+    <div class="sidebar__bottom">
+      <ul class="sidebar__menu" style="margin:0">
+        <li>
+          <button class="sidebar__item sidebar__item--later" type="button" data-menu="messages">
+            <span>پیام‌ها</span>
+            <span class="badge num" id="unreadBadge" hidden>۰</span>
+          </button>
+        </li>
+      </ul>
+
+      <button class="sidebar__logout" type="button" id="logoutBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10"/>
+        </svg>
+        خروج به صفحهٔ اول
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= محتوای حضور و غیاب ================= -->
+  <main class="main">
+    <header class="page-head">
+      <h1 class="page-head__title">حضور و غیاب</h1>
+      <p class="page-head__date" id="todayLine">امروز</p>
+    </header>
+
+    <!-- حالت ۱: انتخاب گروه -->
+    <section id="attGroupsView" aria-label="انتخاب گروه">
+      <div class="att-stats">
+        <div class="att-stat att-stat--present">
+          <strong class="att-stat__num num" id="attPresentCount">۰</strong>
+          <span class="att-stat__label">حاضر</span>
+        </div>
+        <div class="att-stat att-stat--absent">
+          <strong class="att-stat__num num" id="attAbsentCount">۰</strong>
+          <span class="att-stat__label">غایب</span>
+        </div>
+      </div>
+
+      <p class="checkin-hint">گروه را انتخاب کن تا حضور و غیاب بچه‌هایش را ثبت کنی.</p>
+
+      <div class="group-pick" id="attGroupCards"></div>
+
+      <div class="checkin-empty" id="attEmpty" hidden>
+        <p>هنوز گروهی ساخته نشده است و کودکی هم ثبت نام نکرده.</p>
+        <p class="checkin-empty__sub">
+          از صفحهٔ اول (نقش کودک) یا صفحهٔ «لیست کودکان» کودک ثبت‌نام کن،
+          بعد در <button type="button" class="inline-link" data-menu="groups">صفحهٔ گروه‌ها</button> گروه بساز.
+        </p>
+      </div>
+    </section>
+
+    <!-- حالت ۲: اعضای یک گروه -->
+    <section id="attMembersView" class="members-card" hidden aria-label="حضور و غیاب اعضای گروه">
+      <div class="members-top">
+        <button type="button" class="back-link" id="attBack">← همهٔ گروه‌ها</button>
+      </div>
+
+      <div class="members-head">
+        <h2 class="members-title" id="attGroupTitle">گروه</h2>
+        <span class="members-count num" id="attGroupCount">۰ کودک</span>
+      </div>
+
+      <div class="att-stats att-stats--group">
+        <div class="att-stat att-stat--present">
+          <strong class="att-stat__num num" id="attGroupPresent">۰</strong>
+          <span class="att-stat__label">حاضر</span>
+        </div>
+        <div class="att-stat att-stat--absent">
+          <strong class="att-stat__num num" id="attGroupAbsent">۰</strong>
+          <span class="att-stat__label">غایب</span>
+        </div>
+      </div>
+
+      <p class="att-note">هر کودکی که دکمهٔ «حاضر» را نزنی، امروز غایب حساب می‌شود. فردا دوباره از صفر شروع می‌شود.</p>
+
+      <div class="table-scroll">
+        <table class="checkin-table att-table">
+          <thead>
+            <tr>
+              <th scope="col">نام کودک</th>
+              <th scope="col">سن</th>
+              <th scope="col">وضعیت</th>
+              <th scope="col">ثبت</th>
+            </tr>
+          </thead>
+          <tbody id="attRows"></tbody>
+        </table>
+      </div>
+
+      <p class="members-empty" id="attMembersEmpty" hidden>هنوز کودکی در این گروه نیست.</p>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastText"></span>
+</div>
+
+<script src="assets/js/jalali.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/attendance.js"></script>
+</body>
+</html>

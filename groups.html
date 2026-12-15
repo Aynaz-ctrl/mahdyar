@@ -33,13 +33,13 @@
         <button class="sidebar__item" type="button" data-menu="groups" aria-current="page">گروه‌ها</button>
       </li>
       <li>
-        <button class="sidebar__item sidebar__item--later" type="button" data-menu="attendance">حضور و غیاب</button>
+        <button class="sidebar__item" type="button" data-menu="attendance">حضور و غیاب</button>
       </li>
       <li>
         <button class="sidebar__item" type="button" data-menu="checkin">ورود و خروج</button>
       </li>
       <li>
-        <button class="sidebar__item sidebar__item--later" type="button" data-menu="activities">فعالیت روزانه</button>
+        <button class="sidebar__item" type="button" data-menu="activities">فعالیت روزانه</button>
       </li>
       <li>
         <button class="sidebar__item sidebar__item--later" type="button" data-menu="tuition">شهریه</button>
@@ -72,8 +72,37 @@
       <p class="page-head__date" id="todayLine">امروز</p>
     </header>
 
+    <!-- اعضای گروه انتخاب‌شده -->
+    <section class="group-members" id="groupMembers" hidden aria-label="اعضای گروه">
+      <div class="group-members__top">
+        <button type="button" class="group-back" id="backToGroups">← همهٔ گروه‌ها</button>
+      </div>
+
+      <div class="group-members__head">
+        <h2 class="group-members__title" id="membersTitle">گروه</h2>
+        <span class="group-members__count num" id="membersCount">۰ کودک</span>
+        <span class="group-members__age num" id="membersAge"></span>
+      </div>
+
+      <div class="members-table-scroll">
+        <table class="members-table">
+          <thead>
+            <tr>
+              <th scope="col">نام کودک</th>
+              <th scope="col">سن</th>
+              <th scope="col">شماره تماس</th>
+              <th scope="col">امروز</th>
+            </tr>
+          </thead>
+          <tbody id="membersRows"></tbody>
+        </table>
+      </div>
+
+      <p class="members-none" id="membersEmpty" hidden>هنوز کودکی در این گروه نیست.</p>
+    </section>
+
     <!-- ساخت گروه -->
-    <section class="card-box group-new" aria-label="ساخت گروه جدید">
+    <section class="card-box group-new" id="groupNew" aria-label="ساخت گروه جدید">
       <h2 class="box-title">ساخت گروه جدید</h2>
       <p class="box-hint">نام گروه و محدودهٔ سنی را بنویس؛ سایت خودش بچه‌های ثبت‌نام‌شده‌ای را که هنوز گروه ندارند و سنشان در این محدوده است نشان می‌دهد و با تأیید، عضو گروه می‌کند.</p>
 
@@ -117,7 +146,7 @@
     </section>
 
     <!-- لیست گروه‌ها -->
-    <section class="groups-list-wrap" aria-label="گروه‌های ساخته‌شده">
+    <section class="groups-list-wrap" id="groupsListWrap" aria-label="گروه‌های ساخته‌شده">
       <h2 class="box-title">گروه‌های ساخته‌شده</h2>
       <div class="groups-grid" id="groupsList"></div>
       <p class="empty-note" id="groupsEmpty" hidden>هنوز گروهی ساخته نشده است.</p>

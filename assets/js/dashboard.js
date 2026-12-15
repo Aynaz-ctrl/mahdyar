@@ -10,12 +10,12 @@
     home: 'dashboard.html',
     children: 'children.html',
     groups: 'groups.html',
-    checkin: 'checkin.html'
+    attendance: 'attendance.html',
+    checkin: 'checkin.html',
+    activities: 'activities.html'
   };
 
   const LABELS = {
-    attendance: 'حضور و غیاب',
-    activities: 'فعالیت روزانه',
     tuition: 'شهریه',
     messages: 'پیام‌ها'
   };
@@ -130,7 +130,9 @@
     if (!list) return;
     list.innerHTML = '';
 
-    if (!state.activities.length) {
+    const todayActivities = MahdyarData.activitiesForDay(state);
+
+    if (!todayActivities.length) {
       const empty = document.createElement('p');
       empty.className = 'panel__empty';
       empty.textContent = 'فعالیتی برای امروز ثبت نشده است.';
@@ -138,7 +140,10 @@
       return;
     }
 
-    state.activities.forEach((activity) => {
+    todayActivities.forEach((activity) => {
+      const done = activity.done === true;
+      const undone = activity.done === false;
+
       const row = document.createElement('div');
       row.className = 'activity';
 
@@ -148,12 +153,13 @@
       title.textContent = activity.title;
       const desc = document.createElement('div');
       desc.className = 'activity__desc';
-      desc.textContent = activity.description;
+      desc.textContent = activity.description || '';
+      desc.hidden = !activity.description;
       text.append(title, desc);
 
       const status = document.createElement('span');
-      status.className = 'status ' + (activity.done ? 'status--done' : 'status--todo');
-      status.textContent = activity.done ? 'انجام شد' : 'انجام نشد';
+      status.className = 'status ' + (done ? 'status--done' : undone ? 'status--todo' : 'status--idle');
+      status.textContent = done ? 'انجام شد ✓' : undone ? 'انجام نشد ✕' : 'ثبت نشده';
 
       row.append(text, status);
       list.appendChild(row);

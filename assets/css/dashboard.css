@@ -361,13 +361,18 @@
 }
 
 .status--done {
-  background: #dbe8fe;
-  color: #1d4ed8;
+  background: #dcfce7;
+  color: #15803d;
 }
 
 .status--todo {
-  background: #e8eefc;
-  color: #4b5875;
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.status--idle {
+  background: #eef2f8;
+  color: #6a7690;
 }
 
 /* ---------- آخرین رویدادها ---------- */

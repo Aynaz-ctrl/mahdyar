@@ -179,9 +179,173 @@
   color: #6a7690;
 }
 
+/* ---------- کلیک‌پذیری کارت گروه ---------- */
+button.group-card {
+  display: block;
+  width: 100%;
+  text-align: right;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s var(--ease);
+}
+
+button.group-card:hover {
+  transform: translateY(-2px);
+  border-color: #bfd5fe;
+  box-shadow: 0 10px 22px rgba(37, 99, 235, .1);
+}
+
+.group-card__more {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #2563eb;
+}
+
+/* ---------- لیست اعضای گروه انتخاب‌شده ---------- */
+.group-members {
+  margin-bottom: 18px;
+  padding: 16px 20px 14px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #e6ebf4;
+  box-shadow: 0 3px 10px rgba(20, 33, 61, .05);
+}
+
+.group-members__top {
+  margin-bottom: 2px;
+}
+
+.group-back {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.group-back:hover {
+  text-decoration: underline;
+}
+
+.group-members__head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.group-members__title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #14213d;
+}
+
+.group-members__count,
+.group-members__age {
+  font-size: 12.5px;
+  color: #6a7690;
+}
+
+.members-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.members-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+}
+
+.members-table thead th {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e6ebf4;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #3a4a6b;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.members-table thead th:first-child {
+  text-align: right;
+}
+
+.members-table tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #eef2f8;
+  font-size: 14px;
+  color: #24324f;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.members-table tbody td:first-child {
+  text-align: right;
+}
+
+.members-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.members-table tbody tr:hover {
+  background: #f8fbff;
+}
+
+.members-name {
+  font-weight: 700;
+  color: #14213d;
+  white-space: nowrap;
+}
+
+.members-age,
+.members-phone {
+  white-space: nowrap;
+}
+
+.members-phone {
+  direction: ltr;
+  unicode-bidi: embed;
+}
+
+.members-today {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.members-today--present {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.members-today--absent {
+  background: #eef2f8;
+  color: #6a7690;
+}
+
+.members-none {
+  padding: 18px 0 10px;
+  text-align: center;
+  font-size: 13px;
+  color: #6a7690;
+}
+
 @media (max-width: 860px) {
   .card-box,
-  .groups-list-wrap {
+  .groups-list-wrap,
+  .group-members {
     padding: 14px;
   }
 

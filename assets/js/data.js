@@ -304,6 +304,43 @@
     return state;
   }
 
+  /* ---------- فعالیت‌های روزانه ---------- */
+
+  /** فعالیت‌های یک روز (پیش‌فرض: امروز) */
+  function activitiesForDay(state, key) {
+    const k = key || dayKey();
+    return (state.activities || []).filter((a) => (a.dayKey || k) === k);
+  }
+
+  /** ثبت فعالیت جدید برای یک روز */
+  function addActivity(state, data, key) {
+    if (!Array.isArray(state.activities)) state.activities = [];
+    const k = key || dayKey();
+    const activity = {
+      id: nextId('a', state.activities),
+      title: normalizeName(data.title),
+      description: normalizeName(data.description),
+      dayKey: k,
+      done: null,
+      createdAt: new Date().toISOString()
+    };
+    state.activities.push(activity);
+    addEvent(state, 'فعالیت «' + activity.title + '» برای امروز ثبت شد');
+    return activity;
+  }
+
+  /** تیک/ضربدر فعالیت: true = انجام شد، false = انجام نشد، null = بی‌علامت */
+  function setActivityDone(state, activity, value) {
+    activity.done = value === null || value === undefined ? null : Boolean(value);
+    return activity;
+  }
+
+  function removeActivity(state, id) {
+    if (!Array.isArray(state.activities)) return state;
+    state.activities = state.activities.filter((a) => a.id !== id);
+    return state;
+  }
+
   /* ---------- خلاصهٔ آماری ---------- */
 
   function summary(state, key) {
@@ -356,6 +393,10 @@
     isPresent: isPresent,
     setCheckin: setCheckin,
     setPresent: setPresent,
+    activitiesForDay: activitiesForDay,
+    addActivity: addActivity,
+    setActivityDone: setActivityDone,
+    removeActivity: removeActivity,
     summary: summary
   };
 })(window);

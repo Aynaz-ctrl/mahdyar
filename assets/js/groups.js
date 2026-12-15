@@ -10,12 +10,12 @@
     home: 'dashboard.html',
     children: 'children.html',
     groups: 'groups.html',
-    checkin: 'checkin.html'
+    attendance: 'attendance.html',
+    checkin: 'checkin.html',
+    activities: 'activities.html'
   };
 
   const LABELS = {
-    attendance: 'حضور و غیاب',
-    activities: 'فعالیت روزانه',
     tuition: 'شهریه',
     messages: 'پیام‌ها'
   };
@@ -129,8 +129,12 @@
     state.groups.forEach((group) => {
       const stats = MahdyarData.groupStats(state, group, todayKey);
 
-      const card = document.createElement('div');
+      const card = document.createElement('button');
+      card.type = 'button';
       card.className = 'group-card';
+      card.dataset.group = group.id;
+      card.setAttribute('aria-label', 'مشاهدهٔ اعضای گروه ' + group.name);
+      card.addEventListener('click', () => showGroup(group.id));
 
       const head = document.createElement('div');
       head.className = 'group-card__head';
@@ -173,8 +177,100 @@
         card.appendChild(none);
       }
 
+      const more = document.createElement('span');
+      more.className = 'group-card__more';
+      more.textContent = 'مشاهدهٔ لیست اعضا ←';
+      card.appendChild(more);
+
       grid.appendChild(card);
     });
+  }
+
+  /* ---------- لیست اعضای گروه انتخاب‌شده ---------- */
+  function selectedGroupHash() {
+    const m = /^#group=(.+)$/.exec(window.location.hash || '');
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+
+  function showGroup(id) {
+    window.location.hash = id === null ? '' : 'group=' + encodeURIComponent(id);
+    render();
+  }
+
+  function renderMembers() {
+    const section = $('#groupMembers');
+    const createBox = $('#groupNew');
+    const listWrap = $('#groupsListWrap');
+    const tbody = $('#membersRows');
+    const empty = $('#membersEmpty');
+    if (!section || !tbody) return;
+
+    const wanted = selectedGroupHash();
+    const group = wanted ? state.groups.find((g) => g.id === wanted) : null;
+
+    if (!group) {
+      section.hidden = true;
+      if (createBox) createBox.hidden = false;
+      if (listWrap) listWrap.hidden = false;
+      return;
+    }
+
+    section.hidden = false;
+    if (createBox) createBox.hidden = true;
+    if (listWrap) listWrap.hidden = true;
+
+    const children = state.children.filter((c) => c.groupId === group.id);
+    const title = $('#membersTitle');
+    const count = $('#membersCount');
+    const age = $('#membersAge');
+    if (title) title.textContent = group.name;
+    if (count) count.textContent = fa(children.length) + ' کودک';
+    if (age) age.textContent = fa(group.minAge) + ' تا ' + fa(group.maxAge) + ' سال';
+
+    tbody.innerHTML = '';
+    if (!children.length) {
+      if (empty) empty.hidden = false;
+      return;
+    }
+    if (empty) empty.hidden = true;
+
+    children.forEach((child) => {
+      const tr = document.createElement('tr');
+
+      const nameTd = document.createElement('td');
+      nameTd.className = 'members-name';
+      nameTd.textContent = child.name;
+
+      const ageTd = document.createElement('td');
+      ageTd.className = 'members-age num';
+      ageTd.textContent = fa(child.age) + ' سال';
+
+      const phoneTd = document.createElement('td');
+      phoneTd.className = 'members-phone num';
+      phoneTd.textContent = fa(child.phone || '—');
+
+      const todayTd = document.createElement('td');
+      const rec = MahdyarData.getCheckin(state, child.id, todayKey);
+      const present = MahdyarData.isPresent(rec);
+      const badge = document.createElement('span');
+      badge.className = 'members-today ' + (present ? 'members-today--present' : 'members-today--absent');
+      badge.textContent = present ? 'حاضر' : 'غایب';
+      todayTd.appendChild(badge);
+
+      tr.append(nameTd, ageTd, phoneTd, todayTd);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function render() {
+    renderMembers();
+  }
+
+  function bindMembers() {
+    const back = $('#backToGroups');
+    if (!back) return;
+    back.addEventListener('click', () => showGroup(null));
+    window.addEventListener('hashchange', render);
   }
 
   /* ---------- خطاها ---------- */
@@ -322,6 +418,8 @@
   renderBadge();
   renderCandidates();
   renderGroups();
+  renderMembers();
+  bindMembers();
   bindForm();
   bindMenu();
   bindLogout();

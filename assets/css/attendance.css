@@ -1,0 +1,137 @@
+/* ==========================================================================
+   مهدیار — صفحهٔ «حضور و غیاب»
+   کارت‌های آمار حاضر/غایب، جدول وضعیت و دکمهٔ «حاضر»
+   ========================================================================== */
+
+.att-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.att-stats--group {
+  margin-bottom: 10px;
+}
+
+.att-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 14px 10px 12px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e6ebf4;
+  border-inline-start: 4px solid transparent;
+  box-shadow: 0 3px 10px rgba(20, 33, 61, .04);
+}
+
+.att-stat--present {
+  border-inline-start-color: #16a34a;
+}
+
+.att-stat--absent {
+  border-inline-start-color: #ef4444;
+}
+
+.att-stat__num {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #14213d;
+}
+
+.att-stat--present .att-stat__num {
+  color: #15803d;
+}
+
+.att-stat--absent .att-stat__num {
+  color: #dc2626;
+}
+
+.att-stat__label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #4b5875;
+}
+
+.att-note {
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  line-height: 1.9;
+  color: #6a7690;
+}
+
+/* ---------- جدول حضور و غیاب ---------- */
+.att-table {
+  min-width: 520px;
+}
+
+.att-age {
+  color: #4b5875;
+}
+
+.att-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 62px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.att-status--present {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.att-status--absent {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* دکمهٔ «حاضر»: سفید وقتی غایب، سبز وقتی حاضر */
+.att-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 74px;
+  padding: 7px 16px;
+  border: 1.5px solid #d5deec;
+  border-radius: 9px;
+  background: #fff;
+  color: #3a4a6b;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .15s var(--ease), background .15s, border-color .15s, color .15s, box-shadow .15s;
+}
+
+.att-btn:hover {
+  transform: translateY(-1px);
+  border-color: #86efac;
+  color: #15803d;
+}
+
+.att-btn.is-on {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #fff;
+  box-shadow: 0 5px 12px rgba(22, 163, 74, .26);
+}
+
+.att-btn.is-on:hover {
+  background: #15803d;
+  border-color: #15803d;
+  color: #fff;
+}
+
+@media (max-width: 860px) {
+  .att-stats {
+    gap: 10px;
+  }
+}
