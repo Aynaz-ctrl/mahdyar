@@ -1,66 +1,55 @@
 /* ==========================================================================
-   مهدیار — صفحهٔ کودک (ارسال عکس پرداخت شهریه و پیام‌های مدیر)
+   مهدیار — پنل کودک (ثبت ورود و خروج، پروفایل، شهریه، پیام‌ها)
+   سایدبار و چیدمان پایه از dashboard.css می‌آید.
    ========================================================================== */
 
-.child-page {
-  width: min(640px, 100%);
-  margin: 0 auto;
-  padding: 18px 16px 48px;
-}
-
-.child-header {
+/* ---------- کارت شناسایی کودک در سایدبار ---------- */
+.child-id {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
+  gap: 10px;
+  margin: 0 4px 14px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, .13);
 }
 
-.child-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  text-decoration: none;
-}
-
-.child-brand__mark {
+.child-id__avatar {
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 11px;
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  color: #fff;
-  font-size: 18px;
+  border-radius: 50%;
+  background: #facc15;
+  color: #4a3a00;
+  font-size: 17px;
   font-weight: 800;
 }
 
-.child-brand__name {
-  font-size: 19px;
-  font-weight: 800;
-  color: #14213d;
-}
-
-.child-header__date {
-  font-size: 12.5px;
-  color: #6a7690;
-}
-
-.child-hello {
-  margin-bottom: 16px;
-}
-
-.child-title {
-  font-size: 22px;
-  font-weight: 800;
-  color: #14213d;
-}
-
-.child-chips {
+.child-id__text {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.child-id__name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.child-id__group {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, .78);
+}
+
+/* ---------- بخش‌ها ---------- */
+.csec[hidden] {
+  display: none;
 }
 
 .child-card {
@@ -92,10 +81,22 @@
   color: #4b5875;
 }
 
+.child-card__title + .child-text {
+  margin-top: 2px;
+}
+
 .child-guest .child-text {
   margin: 8px 0 16px;
 }
 
+.child-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ---------- وضعیت‌ها ---------- */
 .child-status {
   display: inline-flex;
   align-items: center;
@@ -113,7 +114,256 @@
   color: #15803d;
 }
 
-/* ---------- عکس رسید ارسال‌شده ---------- */
+.child-status--idle {
+  background: #eef2f8;
+  color: #4b5875;
+}
+
+.child-status--blue {
+  background: #dbe8fe;
+  color: #1d4ed8;
+}
+
+/* ---------- دکمه‌ها ---------- */
+.btn.child-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #2563eb;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 10px 20px rgba(37, 99, 235, .22);
+}
+
+.btn.child-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.btn.child-btn:disabled {
+  opacity: .6;
+  box-shadow: none;
+}
+
+.btn.child-btn--yellow {
+  background: #facc15;
+  color: #4a3a00;
+  box-shadow: 0 10px 20px rgba(234, 179, 8, .26);
+}
+
+.btn.child-btn--yellow:hover:not(:disabled) {
+  background: #eab308;
+}
+
+/* ---------- ورود و خروج امروز ---------- */
+.time-boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 14px;
+}
+
+.time-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 14px 10px 12px;
+  border-radius: 14px;
+  background: #f8fafd;
+  border: 1px solid #e6ebf4;
+  border-top: 4px solid #2563eb;
+  text-align: center;
+}
+
+.time-box--out {
+  border-top-color: #f59e0b;
+}
+
+.time-box.is-done {
+  background: #f6fdf8;
+  border-color: #bbf7d0;
+  border-top-color: #16a34a;
+}
+
+.time-box__label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #4b5875;
+}
+
+.time-box__value {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #14213d;
+}
+
+.time-box.is-done .time-box__value {
+  color: #15803d;
+}
+
+.time-box__clear {
+  margin-top: 2px;
+  padding: 2px 6px;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #8391ab;
+  cursor: pointer;
+}
+
+.time-box__clear:hover {
+  color: #dc2626;
+  text-decoration: underline;
+}
+
+.checkin-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkin-done {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+/* ---------- جدول سابقه ---------- */
+.table-scroll {
+  width: 100%;
+  margin-top: 10px;
+  overflow-x: auto;
+}
+
+.child-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.child-table thead th {
+  padding: 9px 10px;
+  border-bottom: 1px solid #e6ebf4;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #3a4a6b;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.child-table tbody td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #eef2f8;
+  font-size: 13.5px;
+  color: #24324f;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.child-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.child-table__day {
+  font-weight: 700;
+  color: #14213d;
+}
+
+.child-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.child-pill--present {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.child-pill--absent {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.child-pill--idle {
+  background: #eef2f8;
+  color: #6a7690;
+}
+
+.child-empty {
+  padding: 14px 0 4px;
+  text-align: center;
+  font-size: 13px;
+  color: #6a7690;
+}
+
+/* ---------- پروفایل ---------- */
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.profile-avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fde047, #facc15);
+  color: #4a3a00;
+  font-size: 26px;
+  font-weight: 800;
+  box-shadow: 0 8px 18px rgba(234, 179, 8, .25);
+}
+
+.profile-name {
+  font-size: 20px;
+  font-weight: 800;
+  color: #14213d;
+}
+
+#form-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+#form-profile .field__control .input {
+  padding-right: 16px;
+}
+
+#form-profile .input {
+  font-family: inherit;
+}
+
+#form-profile .child-btn {
+  margin-top: 8px;
+}
+
+/* ---------- شهریه ---------- */
 .child-receipt {
   margin-top: 12px;
   padding: 10px;
@@ -125,7 +375,7 @@
 .child-receipt__img {
   display: block;
   width: 100%;
-  max-height: 320px;
+  max-height: 300px;
   object-fit: contain;
   border-radius: 10px;
   background: #fff;
@@ -146,7 +396,6 @@
   font-weight: 700;
 }
 
-/* ---------- فرم عکس ---------- */
 .child-label {
   display: block;
   margin: 12px 0 7px;
@@ -179,6 +428,10 @@
   border: 1px solid #e6ebf4;
 }
 
+.child-newpreview[hidden] {
+  display: none;
+}
+
 .child-newpreview img {
   width: 64px;
   height: 64px;
@@ -192,29 +445,11 @@
   line-height: 1.8;
 }
 
-.child-btn {
-  width: 100%;
-  margin-top: 12px;
-  padding: 12px 18px;
-  border-radius: 12px;
-  background: #2563eb;
-  color: #fff;
-  font-weight: 700;
-  box-shadow: 0 10px 20px rgba(37, 99, 235, .22);
+#form-receipt .field__error {
+  display: block;
 }
 
-.child-btn:hover {
-  background: #1d4ed8;
-}
-
-a.child-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-}
-
-/* ---------- پیام‌های مدیر ---------- */
+/* ---------- پیام‌های شهریه ---------- */
 .child-msgs {
   display: flex;
   flex-direction: column;
@@ -246,25 +481,105 @@ a.child-btn {
   color: #6a7690;
 }
 
-.child-empty {
-  padding: 12px 0 4px;
-  font-size: 13px;
-  color: #6a7690;
+/* ---------- گفتگوی کودک و مدیر ---------- */
+.chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  max-height: 460px;
+  overflow-y: auto;
+  padding: 4px 2px;
 }
 
-.child-logout {
-  display: block;
-  margin: 4px auto 0;
-  padding: 8px 14px;
-  border: 0;
-  background: none;
+.chat-bubble {
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  line-height: 1.9;
+  word-break: break-word;
+}
+
+.chat-bubble__text {
+  margin: 0;
+}
+
+.chat-bubble__meta {
+  margin-top: 4px;
+  font-size: 11px;
+  opacity: .78;
+}
+
+.chat-bubble--me {
+  align-self: flex-start;
+  background: #2563eb;
+  color: #fff;
+  border-bottom-right-radius: 5px;
+}
+
+.chat-bubble--manager {
+  align-self: flex-end;
+  background: #eef3fb;
+  color: #14213d;
+  border-bottom-left-radius: 5px;
+}
+
+.chat-bubble--tuition {
+  align-self: flex-end;
+  background: #f6fdf8;
+  color: #14213d;
+  border: 1px solid #d7f2e1;
+}
+
+.chat-bubble--reminder {
+  align-self: flex-end;
+  background: #fffdf3;
+  color: #14213d;
+  border: 1px solid #f6e6a8;
+}
+
+.chat-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed #dfe7f4;
+}
+
+.chat-input {
+  min-height: 84px;
+  resize: vertical;
+  line-height: 1.9;
   font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  color: #6a7690;
-  cursor: pointer;
 }
 
-.child-logout:hover {
-  color: #dc2626;
+.chat-form .field__error {
+  display: block;
+}
+
+.chat-form .child-btn {
+  margin-top: 6px;
+}
+
+/* ---------- واکنش‌گرایی ---------- */
+@media (max-width: 860px) {
+  .sidebar__item {
+    width: auto;
+  }
+
+  .child-id {
+    margin: 0 0 10px;
+  }
+}
+
+@media (max-width: 560px) {
+  .child-card {
+    padding: 14px;
+  }
+
+  .time-box__value {
+    font-size: 24px;
+  }
 }

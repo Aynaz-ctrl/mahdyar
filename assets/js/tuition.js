@@ -15,11 +15,8 @@
     attendance: 'attendance.html',
     checkin: 'checkin.html',
     activities: 'activities.html',
-    tuition: 'tuition.html'
-  };
-
-  const LABELS = {
-    messages: 'پیام‌ها'
+    tuition: 'tuition.html',
+    messages: 'messages.html'
   };
 
   const UNGROUPED = '__none';
@@ -310,7 +307,7 @@
           window.location.href = PAGES[key];
           return;
         }
-        toast('بخش «' + (LABELS[key] || key) + '» هنوز ساخته نشده است.');
+        toast('بخش «' + key + '» هنوز ساخته نشده است.');
       });
     });
   }

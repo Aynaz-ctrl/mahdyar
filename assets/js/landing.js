@@ -234,7 +234,7 @@
       go = document.createElement('a');
       go.className = 'btn role__go';
       go.href = 'child.html';
-      go.textContent = 'رفتن به صفحهٔ کودک (فرستادن عکس شهریه)';
+      go.textContent = 'رفتن به پنل کودک (ورود و خروج، پروفایل، شهریه، پیام‌ها)';
     }
 
     const back = document.createElement('button');

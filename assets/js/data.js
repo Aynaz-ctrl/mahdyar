@@ -349,7 +349,7 @@
 
   const TUITION_MESSAGES = {
     thanks: 'از اینکه شهریه را پرداخت کردید سپاسگزاریم. ممنون از همراهی شما.',
-    reminder: 'یادآوری: لطفاً شهریه را پرداخت کنید و عکس رسید را در صفحهٔ کودک بفرستید.'
+    reminder: 'یادآوری: لطفاً شهریه را پرداخت کنید و عکس رسید را در پنل کودک (بخش شهریه) بفرستید.'
   };
 
   /** رکورد شهریهٔ یک کودک (بدون ساختن رکورد در حافظه) */
@@ -395,6 +395,7 @@
       childId: child.id,
       childName: child.name,
       from: 'manager',
+      to: 'child',
       kind: type,
       text: text,
       at: new Date().toISOString(),
@@ -421,6 +422,140 @@
     return { count: list.length, paid: paid, unpaid: list.length - paid };
   }
 
+  /* ---------- پروفایل کودک از طرف خودش ---------- */
+
+  /** کودک دیگری با همین نام و شماره (برای جلوگیری از تکراری شدن) */
+  function findOtherChild(state, childId, name, phone) {
+    const n = normalizeName(name);
+    const p = normalizePhone(phone);
+    return (state.children || []).find((c) =>
+      c.id !== childId && normalizeName(c.name) === n && normalizePhone(c.phone) === p
+    ) || null;
+  }
+
+  /**
+   * به‌روزرسانی پروفایل کودک: نام، سن، شماره تماس.
+   * اگر سن از محدودهٔ گروه فعلی خارج شود (یا گروه نداشته باشد) گروه بر اساس سن
+   * دوباره انتخاب می‌شود.
+   */
+  function updateChild(state, child, data) {
+    const oldName = child.name;
+    child.name = normalizeName(data.name);
+    child.age = parseInt(data.age, 10);
+    child.phone = normalizePhone(data.phone);
+
+    let group = (state.groups || []).find((g) => g.id === child.groupId) || null;
+    const fits = group && child.age >= group.minAge && child.age <= group.maxAge;
+    if (!fits) {
+      group = groupForAge(state, child.age);
+      child.groupId = group ? group.id : null;
+    }
+
+    if (oldName !== child.name) {
+      // نام کودک در پیام‌های قبلی هم به‌روز می‌شود تا در پنل مدیر یکسان دیده شود
+      (state.messages || []).forEach((m) => {
+        if (m && m.childId === child.id) m.childName = child.name;
+      });
+    }
+    addEvent(state, 'اطلاعات کودک ' + child.name + ' به‌روز شد');
+    return { child: child, group: group };
+  }
+
+  /* ---------- پیام‌های کودک و مدیر ---------- */
+
+  /** پیام کودک به مدیر */
+  function sendChildMessage(state, child, text) {
+    if (!Array.isArray(state.messages)) state.messages = [];
+    const message = {
+      id: nextId('m', state.messages),
+      childId: child.id,
+      childName: child.name,
+      from: 'child',
+      to: 'manager',
+      kind: 'message',
+      text: String(text || '').trim(),
+      at: new Date().toISOString(),
+      unread: true
+    };
+    state.messages.push(message);
+    addEvent(state, 'کودک ' + child.name + ' پیامی برای مدیر فرستاد');
+    return message;
+  }
+
+  /** پاسخ مدیر به پیام کودک */
+  function sendManagerReply(state, child, text, replyTo) {
+    if (!Array.isArray(state.messages)) state.messages = [];
+    const message = {
+      id: nextId('m', state.messages),
+      childId: child.id,
+      childName: child.name,
+      from: 'manager',
+      to: 'child',
+      kind: 'reply',
+      replyTo: replyTo || null,
+      text: String(text || '').trim(),
+      at: new Date().toISOString(),
+      unread: false
+    };
+    state.messages.push(message);
+    addEvent(state, 'مدیر به پیام ' + child.name + ' پاسخ داد');
+    return message;
+  }
+
+  /** همهٔ گفتگوی یک کودک: پیام‌های خودش، پاسخ‌های مدیر و پیام‌های شهریه */
+  function conversationFor(state, childId) {
+    return (state.messages || [])
+      .filter((m) => m && m.childId === childId &&
+        (m.kind === 'message' || m.kind === 'reply' || m.kind === 'thanks' || m.kind === 'reminder'))
+      .slice()
+      .sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')) || (parseInt(a.id.replace(/\D/g, ''), 10) - parseInt(b.id.replace(/\D/g, ''), 10)));
+  }
+
+  /** پیام‌های خوانده‌نشدهٔ مدیر (از طرف کودکان) */
+  function unreadForManager(state) {
+    return (state.messages || []).filter((m) =>
+      m && m.unread && (m.to === 'manager' || (!m.to && m.from !== 'manager'))
+    );
+  }
+
+  /** علامت‌زدن پیام‌های یک کودک به‌عنوان خوانده‌شده توسط مدیر */
+  function markConversationRead(state, childId) {
+    let changed = false;
+    (state.messages || []).forEach((m) => {
+      if (m && m.childId === childId && m.unread && (m.to === 'manager' || !m.to)) {
+        m.unread = false;
+        changed = true;
+      }
+    });
+    return changed;
+  }
+
+  /** کودکانی که گفتگو دارند (برای صفحهٔ پیام‌های مدیر) */
+  function conversationChildren(state) {
+    const ids = [];
+    (state.messages || []).forEach((m) => {
+      if (m && m.childId && (m.kind === 'message' || m.kind === 'reply' || m.kind === 'thanks' || m.kind === 'reminder')) {
+        if (ids.indexOf(m.childId) === -1) ids.push(m.childId);
+      }
+    });
+    return (state.children || []).filter((c) => ids.indexOf(c.id) !== -1);
+  }
+
+  /* ---------- سابقهٔ ورود و خروج یک کودک ---------- */
+
+  function childCheckinHistory(state, childId, limit) {
+    const daily = state.daily || {};
+    const list = [];
+    Object.keys(daily).forEach((key) => {
+      const rec = daily[key] && daily[key].checkin && daily[key].checkin[childId];
+      if (rec && (rec.in || rec.out || typeof rec.present === 'boolean')) {
+        list.push({ key: key, in: rec.in || null, out: rec.out || null, present: rec.present });
+      }
+    });
+    list.sort((a, b) => String(b.key).localeCompare(String(a.key)));
+    return limit ? list.slice(0, limit) : list;
+  }
+
   /* ---------- خلاصهٔ آماری ---------- */
 
   function summary(state, key) {
@@ -443,7 +578,7 @@
       absent: total - present,
       exited: exited,
       unpaidTuition: children.filter((c) => !c.tuitionPaid).length,
-      unreadMessages: (state.messages || []).filter((m) => m.unread).length,
+      unreadMessages: unreadForManager(state).length,
       children: children
     };
   }
@@ -483,6 +618,15 @@
     sendTuitionMessage: sendTuitionMessage,
     tuitionMessagesFor: tuitionMessagesFor,
     tuitionStats: tuitionStats,
+    findOtherChild: findOtherChild,
+    updateChild: updateChild,
+    sendChildMessage: sendChildMessage,
+    sendManagerReply: sendManagerReply,
+    conversationFor: conversationFor,
+    unreadForManager: unreadForManager,
+    markConversationRead: markConversationRead,
+    conversationChildren: conversationChildren,
+    childCheckinHistory: childCheckinHistory,
     summary: summary
   };
 })(window);

@@ -3,46 +3,174 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>صفحهٔ کودک | مهدیار</title>
-  <meta name="description" content="صفحهٔ کودک در مهدیار: فرستادن عکس پرداخت شهریه و دیدن پیام‌های مدیر.">
+  <title>پنل کودک | مهدیار</title>
+  <meta name="description" content="پنل کودک در مهدیار: ثبت ساعت ورود و خروج، پروفایل، شهریه و پیام به مدیر.">
   <meta name="theme-color" content="#1445d6">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%232563eb'/%3E%3Cpath d='M28 68V34l22 20 22-20v34' fill='none' stroke='%23fff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
   <link rel="stylesheet" href="assets/css/child.css">
 </head>
 <body>
-<div class="child-page">
+<div class="app child-app">
 
-  <header class="child-header">
-    <a class="child-brand" href="index.html" aria-label="مهدیار، صفحهٔ اول">
-      <span class="child-brand__mark" aria-hidden="true">م</span>
-      <span class="child-brand__name">مهدیار</span>
+  <!-- ================= سایدبار کودک ================= -->
+  <aside class="sidebar" aria-label="منوی پنل کودک">
+    <a class="sidebar__brand" href="index.html" aria-label="مهدیار، صفحهٔ اول">
+      <span class="sidebar__mark" aria-hidden="true">م</span>
+      <span class="sidebar__name">مهدیار</span>
     </a>
-    <span class="child-header__date num" id="todayLine">امروز</span>
-  </header>
 
-  <main class="child-main">
+    <div class="child-id">
+      <span class="child-id__avatar" id="sideAvatar" aria-hidden="true">ک</span>
+      <div class="child-id__text">
+        <span class="child-id__name" id="sideName">کودک</span>
+        <span class="child-id__group" id="sideGroup">بدون گروه</span>
+      </div>
+    </div>
+
+    <ul class="sidebar__menu">
+      <li>
+        <button class="sidebar__item" type="button" data-csection="checkin" aria-current="page">ثبت ورود و خروج</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-csection="profile">پروفایل</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-csection="tuition">شهریه</button>
+      </li>
+      <li>
+        <button class="sidebar__item" type="button" data-csection="messages">
+          <span>پیام‌ها</span>
+          <span class="badge num" id="childMsgBadge" hidden>۰</span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="sidebar__bottom">
+      <button class="sidebar__logout" type="button" id="logoutBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10"/>
+        </svg>
+        خروج از حساب
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= محتوای پنل کودک ================= -->
+  <main class="main">
+    <header class="page-head">
+      <h1 class="page-head__title" id="sectionTitle">ثبت ورود و خروج</h1>
+      <p class="page-head__date" id="todayLine">امروز</p>
+    </header>
 
     <!-- بدون ورود کودک -->
     <section class="child-card child-guest" id="guestBox" hidden>
-      <h1 class="child-title">اول وارد شو</h1>
-      <p class="child-text">برای دیدن صفحهٔ کودک باید در صفحهٔ اول با نقش «کودک» ثبت‌نام یا وارد شوی.</p>
-      <a class="btn btn--blue child-btn" href="index.html">رفتن به صفحهٔ اول</a>
+      <h2 class="child-card__title">اول وارد شو</h2>
+      <p class="child-text">برای دیدن پنل کودک باید در صفحهٔ اول با نقش «کودک» ثبت‌نام یا وارد شوی.</p>
+      <a class="btn child-btn" href="index.html">رفتن به صفحهٔ اول</a>
     </section>
 
-    <!-- صفحهٔ کودک -->
-    <section id="childBox" hidden>
-      <div class="child-hello">
-        <h1 class="child-title">سلام، <span id="childHelloName">کودک</span>! 👋</h1>
-        <div class="child-chips">
-          <span class="chip" id="childGroupChip">گروه: بدون گروه</span>
-          <span class="chip num" id="childAgeChip">سن: ۰ سال</span>
+    <!-- ================= بخش ۱: ثبت ورود و خروج ================= -->
+    <section id="sec-checkin" class="csec" aria-label="ثبت ورود و خروج">
+      <div class="child-card checkin-today">
+        <div class="child-card__head">
+          <h2 class="child-card__title">ورود و خروج امروز</h2>
+          <span class="child-status child-status--idle" id="todayState">هنوز ثبت نشده</span>
+        </div>
+        <p class="child-text" id="checkinHint">وقتی به مهد رسیدی «ثبت ورود» را بزن و وقتی رفتی «ثبت خروج» را.</p>
+
+        <div class="time-boxes">
+          <div class="time-box time-box--in">
+            <span class="time-box__label">ساعت ورود</span>
+            <strong class="time-box__value num" id="todayIn">—</strong>
+            <button type="button" class="time-box__clear" id="clearIn" hidden aria-label="پاک کردن ساعت ورود امروز">پاک کردن</button>
+          </div>
+          <div class="time-box time-box--out">
+            <span class="time-box__label">ساعت خروج</span>
+            <strong class="time-box__value num" id="todayOut">—</strong>
+            <button type="button" class="time-box__clear" id="clearOut" hidden aria-label="پاک کردن ساعت خروج امروز">پاک کردن</button>
+          </div>
+        </div>
+
+        <div class="checkin-actions">
+          <button type="button" class="btn child-btn checkin-main" id="checkinBtn">ثبت ورود</button>
+          <span class="checkin-done" id="checkinDone" hidden>امروز کامل ثبت شد ✓</span>
         </div>
       </div>
 
-      <!-- وضعیت شهریه -->
-      <section class="child-card" aria-label="وضعیت شهریه">
+      <div class="child-card">
+        <h2 class="child-card__title">سابقهٔ روزهای قبل</h2>
+        <p class="child-text">هر روز رکورد خودش را دارد؛ روزهای گذشته اینجا دیده می‌شوند.</p>
+        <div class="table-scroll">
+          <table class="child-table">
+            <thead>
+              <tr>
+                <th scope="col">روز</th>
+                <th scope="col">ورود</th>
+                <th scope="col">خروج</th>
+                <th scope="col">حضور</th>
+              </tr>
+            </thead>
+            <tbody id="historyRows"></tbody>
+          </table>
+        </div>
+        <p class="child-empty" id="historyEmpty" hidden>هنوز روزی ثبت نشده است.</p>
+      </div>
+    </section>
+
+    <!-- ================= بخش ۲: پروفایل ================= -->
+    <section id="sec-profile" class="csec" hidden aria-label="پروفایل">
+      <div class="child-card profile-head">
+        <span class="profile-avatar" id="profileAvatar" aria-hidden="true">ک</span>
+        <div>
+          <h2 class="profile-name" id="profileName">کودک</h2>
+          <div class="child-chips">
+            <span class="chip" id="profileGroupChip">گروه: بدون گروه</span>
+            <span class="chip num" id="profileAgeChip">سن: ۰ سال</span>
+            <span class="chip num" id="profileDateChip"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="child-card">
+        <h2 class="child-card__title">ویرایش اطلاعات</h2>
+        <p class="child-text">اگر اطلاعاتت عوض شده اینجا اصلاحش کن؛ مدیر مهد همین اطلاعات را می‌بیند.</p>
+
+        <form id="form-profile" novalidate>
+          <div class="field">
+            <label class="field__label" for="profileNameInput">نام و نام خانوادگی</label>
+            <div class="field__control">
+              <input class="input" id="profileNameInput" name="profileNameInput" type="text" autocomplete="name" required>
+            </div>
+            <span class="field__error" id="profileNameInputError" role="alert"></span>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="profileAgeInput">سن (سال)</label>
+            <div class="field__control">
+              <input class="input" id="profileAgeInput" name="profileAgeInput" type="text" inputmode="numeric" maxlength="2" autocomplete="off" required>
+            </div>
+            <span class="field__error" id="profileAgeInputError" role="alert"></span>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="profilePhoneInput">شمارهٔ تماس</label>
+            <div class="field__control">
+              <input class="input" id="profilePhoneInput" name="profilePhoneInput" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" required>
+            </div>
+            <span class="field__error" id="profilePhoneInputError" role="alert"></span>
+          </div>
+
+          <button class="btn child-btn" type="submit">ذخیرهٔ اطلاعات</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= بخش ۳: شهریه ================= -->
+    <section id="sec-tuition" class="csec" hidden aria-label="شهریه">
+      <div class="child-card">
         <div class="child-card__head">
           <h2 class="child-card__title">شهریه</h2>
           <span class="child-status" id="tuitionStatus">پرداخت نشده</span>
@@ -67,16 +195,31 @@
           <span class="field__error" id="receiptError" role="alert"></span>
           <button class="btn child-btn" type="submit" id="receiptSubmit">فرستادن عکس پرداخت</button>
         </form>
-      </section>
+      </div>
 
-      <!-- پیام‌های مدیر -->
-      <section class="child-card" aria-label="پیام‌های مدیر">
-        <h2 class="child-card__title">پیام‌های مدیر</h2>
-        <div class="child-msgs" id="childMessages"></div>
-        <p class="child-empty" id="childMessagesEmpty" hidden>هنوز پیامی از مدیر نیامده است.</p>
-      </section>
+      <div class="child-card">
+        <h2 class="child-card__title">پیام‌های شهریه</h2>
+        <div class="child-msgs" id="tuitionMessages"></div>
+        <p class="child-empty" id="tuitionMessagesEmpty" hidden>هنوز پیام شهریه‌ای از مدیر نیامده است.</p>
+      </div>
+    </section>
 
-      <button class="child-logout" type="button" id="childLogout">خروج و بازگشت به صفحهٔ اول</button>
+    <!-- ================= بخش ۴: پیام‌ها ================= -->
+    <section id="sec-messages" class="csec" hidden aria-label="پیام‌ها">
+      <div class="child-card">
+        <h2 class="child-card__title">گفتگو با مدیر مهد</h2>
+        <p class="child-text">پیامت را بنویس و بفرست؛ پاسخ مدیر همین‌جا نمایش داده می‌شود.</p>
+
+        <div class="chat-list" id="chatList"></div>
+        <p class="child-empty" id="chatEmpty" hidden>هنوز پیامی رد و بدل نشده است. اولین پیام را بفرست.</p>
+
+        <form id="form-message" class="chat-form" novalidate>
+          <label class="field__label" for="messageInput">پیام جدید</label>
+          <textarea class="input chat-input" id="messageInput" name="messageInput" rows="3" placeholder="مثلاً: سلام، امشب دیرتر می‌آیم دنبالش..."></textarea>
+          <span class="field__error" id="messageInputError" role="alert"></span>
+          <button class="btn child-btn" type="submit">فرستادن پیام</button>
+        </form>
+      </div>
     </section>
   </main>
 </div>
