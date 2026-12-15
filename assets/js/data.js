@@ -10,6 +10,7 @@
 
   function emptyState() {
     return {
+      schema: 4,
       kindergarten: 'مهدکودک مهدیار',
       children: [],
       groups: [],
@@ -24,10 +25,30 @@
     return JSON.parse(JSON.stringify(value));
   }
 
+  /**
+   * داده‌های نسخه‌های قبلی که فقط «in» داشتند و علامت «امروز» نداشتند،
+   * یک بار به شکل جدید (نوشتن present=true برای ورودهای ثبت‌شده) درمی‌آیند.
+   */
+  function migrateOnce(parsed) {
+    if (parsed.schema === 4) return false;
+    const days = parsed.daily && typeof parsed.daily === 'object' ? parsed.daily : {};
+    Object.keys(days).forEach((k) => {
+      const ck = days[k] && days[k].checkin;
+      if (!ck) return;
+      Object.keys(ck).forEach((id) => {
+        const rec = ck[id];
+        if (rec && typeof rec.present !== 'boolean' && rec.in) rec.present = true;
+      });
+    });
+    parsed.schema = 4;
+    return true;
+  }
+
   function normalizeState(parsed) {
     const base = emptyState();
     if (!parsed || typeof parsed !== 'object') return base;
     return {
+      schema: 4,
       kindergarten: parsed.kindergarten || base.kindergarten,
       children: Array.isArray(parsed.children) ? parsed.children : [],
       groups: Array.isArray(parsed.groups) ? parsed.groups : [],
@@ -41,7 +62,13 @@
   function getState() {
     try {
       const raw = global.localStorage.getItem(STORAGE_KEY);
-      if (raw) return normalizeState(JSON.parse(raw));
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const migrated = migrateOnce(parsed);
+        const state = normalizeState(parsed);
+        if (migrated) saveState(state);
+        return state;
+      }
     } catch (e) {
       /* ذخیره‌سازی محلی در دسترس نیست؛ با حافظهٔ خالی ادامه می‌دهیم. */
     }
@@ -214,7 +241,7 @@
     return {
       members: members,
       count: members.length,
-      present: members.filter((c) => ck[c.id] && ck[c.id].in).length
+      present: members.filter((c) => isPresent(ck[c.id])).length
     };
   }
 
@@ -234,7 +261,13 @@
     return (day && day.checkin && day.checkin[childId]) || {};
   }
 
-  /** ثبت یا پاک‌کردن ورود/خروج یک کودک در یک روز */
+  /** آیا کودک در این روز حاضر حساب می‌شود؟
+      اگر تیک/ضربدر «امروز» زده شده باشد همان معیار است، وگرنه ثبت ورود. */
+  function isPresent(rec) {
+    return Boolean(rec) && rec.present === true;
+  }
+
+  /** ثبت یا پاک‌کردن زمان ورود/خروج یک کودک در یک روز */
   function setCheckin(state, child, field, checked, key) {
     const k = key || dayKey();
     const day = getDay(state, k);
@@ -242,13 +275,32 @@
 
     if (checked) {
       rec[field] = nowTime();
+      if (field === 'in') rec.present = true;
       addEvent(state, 'کودک ' + child.name + ' ساعت ' + global.Jalali.toFa(rec[field]) + (field === 'in' ? ' وارد شد' : ' خارج شد'));
+    } else if (field === 'in') {
+      // پاک کردن ورود یعنی پاک شدن کل رکورد آن روز (خروج و تیک هم بی‌معنا می‌شود)
+      delete day.checkin[child.id];
     } else {
-      delete rec[field];
-      // با لغو ورود، خروج همان روز هم بی‌معنا می‌شود
-      if (field === 'in') delete rec.out;
-      if (!rec.in && !rec.out) delete day.checkin[child.id];
+      delete rec.out;
+      if (!rec.in && typeof rec.present !== 'boolean') delete day.checkin[child.id];
     }
+    return state;
+  }
+
+  /** تیک/ضربدر «امروز»: true = حاضر، false = غایب، null = بی‌علامت */
+  function setPresent(state, child, value, key) {
+    const k = key || dayKey();
+    const day = getDay(state, k);
+    if (value === null || value === undefined) {
+      const rec = day.checkin[child.id];
+      if (rec) {
+        delete rec.present;
+        if (!rec.in && !rec.out) delete day.checkin[child.id];
+      }
+      return state;
+    }
+    const rec = day.checkin[child.id] || (day.checkin[child.id] = {});
+    rec.present = Boolean(value);
     return state;
   }
 
@@ -264,10 +316,8 @@
     let exited = 0;
     children.forEach((c) => {
       const rec = ck[c.id];
-      if (rec && rec.in) {
-        present += 1;
-        if (rec.out) exited += 1;
-      }
+      if (isPresent(rec)) present += 1;
+      if (rec && rec.out) exited += 1;
     });
 
     return {
@@ -303,7 +353,9 @@
     groupStats: groupStats,
     getDay: getDay,
     getCheckin: getCheckin,
+    isPresent: isPresent,
     setCheckin: setCheckin,
+    setPresent: setPresent,
     summary: summary
   };
 })(window);

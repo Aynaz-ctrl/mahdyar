@@ -1,6 +1,8 @@
 /* ==========================================================================
    مهدیار — منطق صفحهٔ «ورود و خروج»
-   لیست کودکان از ثبت‌نام‌های واقعی می‌آید؛ هر روز رکورد جدا دارد.
+   حالت ۱: انتخاب گروه (کارت گروه‌ها)
+   حالت ۲: لیست اعضای گروه با ستون‌های ورود / خروج / ثبت زمان / امروز
+   داده‌ها از ثبت‌نام واقعی می‌آید و هر روز رکورد جدا دارد.
    ========================================================================== */
 (function () {
   'use strict';
@@ -27,7 +29,6 @@
 
   const state = MahdyarData.getState();
   const todayKey = MahdyarData.dayKey(new Date());
-  let openGroupId = null;
 
   /* ---------- پیام شناور ---------- */
   let toastTimer = null;
@@ -63,12 +64,12 @@
     }
   }
 
-  /* ---------- ساخت سطل‌های گروهی ---------- */
+  /* ---------- سطل‌های گروهی: گروه‌های ساخته‌شده + بدون گروه ---------- */
   function groupBuckets() {
     const buckets = state.groups.map((group) => ({
       id: group.id,
-      title: group.name,
-      meta: fa(group.minAge) + ' تا ' + fa(group.maxAge) + ' سال',
+      name: group.name,
+      ageRange: fa(group.minAge) + ' تا ' + fa(group.maxAge) + ' سال',
       children: state.children.filter((c) => c.groupId === group.id),
       isNone: false
     }));
@@ -79,8 +80,8 @@
     if (ungrouped.length) {
       buckets.push({
         id: UNGROUPED,
-        title: 'بدون گروه',
-        meta: 'هنوز در هیچ گروهی نیستند',
+        name: 'بدون گروه',
+        ageRange: 'هنوز در هیچ گروهی نیستند',
         children: ungrouped,
         isNone: true
       });
@@ -89,205 +90,251 @@
     return buckets;
   }
 
-  /* ---------- یک سلول ورود/خروج ---------- */
-  function buildCell(child, field, rec) {
-    const cell = document.createElement('div');
-    cell.className = 'checkin-cell';
-
-    if (rec[field]) {
-      const done = document.createElement('span');
-      done.className = 'checkin-done checkin-done--' + field;
-      done.innerHTML = '<span class="checkin-done__tick" aria-hidden="true">✓</span>' +
-        '<span class="num">' + fa(rec[field]) + '</span>';
-
-      const clear = document.createElement('button');
-      clear.type = 'button';
-      clear.className = 'checkin-clear';
-      clear.setAttribute('aria-label', 'پاک کردن ' + (field === 'in' ? 'ورود' : 'خروج') + ' ' + child.name);
-      clear.title = field === 'in' ? 'لغو ثبت ورود' : 'لغو ثبت خروج';
-      clear.textContent = '×';
-      clear.addEventListener('click', () => {
-        MahdyarData.setCheckin(state, child, field, false, todayKey);
-        MahdyarData.saveState(state);
-        renderAll();
-        toast((field === 'in' ? 'ورود ' : 'خروج ') + child.name + ' لغو شد.');
-      });
-
-      cell.append(done, clear);
-      return cell;
-    }
-
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'checkin-toggle checkin-toggle--' + field;
-    button.textContent = '✓ ثبت ' + (field === 'in' ? 'ورود' : 'خروج');
-
-    if (field === 'out' && !rec.in) {
-      button.disabled = true;
-      button.title = 'اول ورود کودک را ثبت کن';
-    }
-
-    button.addEventListener('click', () => {
-      MahdyarData.setCheckin(state, child, field, true, todayKey);
-      MahdyarData.saveState(state);
-      renderAll();
-      const t = MahdyarData.getCheckin(state, child.id, todayKey)[field];
-      toast((field === 'in' ? 'ورود ' : 'خروج ') + child.name + ' ساعت ' + fa(t) + ' ثبت شد.');
-    });
-
-    cell.appendChild(button);
-    return cell;
+  /* ---------- انتخاب گروه از روی آدرس (#group=...) ---------- */
+  function selectedGroupHash() {
+    const m = /^#group=(.+)$/.exec(window.location.hash || '');
+    return m ? decodeURIComponent(m[1]) : null;
   }
 
-  /* ---------- رندر آکاردئون گروه‌ها ---------- */
-  function renderGroups() {
-    const box = $('#groupAccordion');
+  function showGroup(id) {
+    window.location.hash = id === null ? '' : 'group=' + encodeURIComponent(id);
+    render();
+  }
+
+  /* ---------- کارت‌های انتخاب گروه ---------- */
+  function renderGroupsView(buckets) {
+    const box = $('#groupCards');
     const empty = $('#checkinEmpty');
     if (!box) return;
-
     box.innerHTML = '';
-    const buckets = groupBuckets();
 
-    if (!state.children.length) {
+    if (!buckets.length) {
       if (empty) empty.hidden = false;
       return;
     }
     if (empty) empty.hidden = true;
 
-    if (openGroupId === null || !buckets.some((b) => b.id === openGroupId)) {
-      openGroupId = buckets.length ? buckets[0].id : null;
-    }
+    const ck = (state.daily[todayKey] && state.daily[todayKey].checkin) || {};
 
     buckets.forEach((bucket) => {
-      const ck = (state.daily[todayKey] && state.daily[todayKey].checkin) || {};
-      const presentCount = bucket.children.filter((c) => ck[c.id] && ck[c.id].in).length;
-      const isOpen = bucket.id === openGroupId;
+      const presentCount = bucket.children.filter((c) =>
+        MahdyarData.isPresent(ck[c.id])
+      ).length;
 
-      const section = document.createElement('div');
-      section.className = 'group-acc' + (isOpen ? ' group-acc--open' : '');
-      section.dataset.group = bucket.id;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'group-card' + (bucket.isNone ? ' group-card--none' : '');
+      card.dataset.group = bucket.id;
+      card.dataset.pick = bucket.id;
 
-      const head = document.createElement('button');
-      head.type = 'button';
-      head.className = 'group-acc__head';
-      head.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      const name = document.createElement('span');
+      name.className = 'group-card__name';
+      name.textContent = bucket.name;
 
-      const info = document.createElement('span');
-      info.className = 'group-acc__info';
-      const title = document.createElement('span');
-      title.className = 'group-acc__title';
-      title.textContent = bucket.title;
-      const meta = document.createElement('span');
-      meta.className = 'group-acc__meta num';
-      meta.textContent = bucket.meta + ' · ' + fa(bucket.children.length) + ' کودک';
-      info.append(title, meta);
+      const age = document.createElement('span');
+      age.className = 'group-card__age num';
+      age.textContent = bucket.ageRange;
 
-      const side = document.createElement('span');
-      side.className = 'group-acc__side';
       const present = document.createElement('span');
-      present.className = 'group-acc__present num';
-      present.textContent = fa(presentCount) + ' حاضر';
-      const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      chev.setAttribute('viewBox', '0 0 24 24');
-      chev.setAttribute('fill', 'none');
-      chev.setAttribute('stroke', 'currentColor');
-      chev.setAttribute('stroke-width', '2.2');
-      chev.setAttribute('stroke-linecap', 'round');
-      chev.setAttribute('stroke-linejoin', 'round');
-      chev.setAttribute('aria-hidden', 'true');
-      chev.classList.add('group-acc__chev');
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', 'M6 9l6 6 6-6');
-      chev.appendChild(path);
-      side.append(present, chev);
+      present.className = 'group-card__present num';
+      present.textContent = fa(presentCount) + ' از ' + fa(bucket.children.length) + ' حاضر';
 
-      head.append(info, side);
-      head.addEventListener('click', () => {
-        openGroupId = isOpen ? null : bucket.id;
-        renderGroups();
-      });
-
-      const body = document.createElement('div');
-      body.className = 'group-acc__body';
-
-      if (!bucket.children.length) {
-        const note = document.createElement('p');
-        note.className = 'group-acc__empty';
-        note.textContent = 'هنوز کودکی در این گروه نیست.';
-        body.appendChild(note);
-      } else {
-        const scroll = document.createElement('div');
-        scroll.className = 'checkin-scroll';
-        const table = document.createElement('table');
-        table.className = 'checkin-table';
-
-        const thead = document.createElement('thead');
-        const headRow = document.createElement('tr');
-        [
-          { text: 'نام کودک', cls: '' },
-          { text: 'ورود', cls: 'col-time' },
-          { text: 'خروج', cls: 'col-time' }
-        ].forEach((col) => {
-          const th = document.createElement('th');
-          th.scope = 'col';
-          if (col.cls) th.className = col.cls;
-          th.textContent = col.text;
-          headRow.appendChild(th);
-        });
-        thead.appendChild(headRow);
-
-        const tbody = document.createElement('tbody');
-        bucket.children.forEach((child) => {
-          const rec = ck[child.id] || {};
-          const tr = document.createElement('tr');
-
-          const nameTd = document.createElement('td');
-          const wrap = document.createElement('div');
-          wrap.className = 'checkin-name';
-          const name = document.createElement('span');
-          name.className = 'checkin-name__text';
-          name.textContent = child.name;
-          const age = document.createElement('span');
-          age.className = 'age-chip num';
-          age.textContent = fa(child.age) + ' سال';
-          wrap.append(name, age);
-          nameTd.appendChild(wrap);
-
-          const inTd = document.createElement('td');
-          inTd.appendChild(buildCell(child, 'in', rec));
-          const outTd = document.createElement('td');
-          outTd.appendChild(buildCell(child, 'out', rec));
-
-          tr.append(nameTd, inTd, outTd);
-          tbody.appendChild(tr);
-        });
-
-        table.append(thead, tbody);
-        scroll.appendChild(table);
-        body.appendChild(scroll);
-      }
-
-      section.append(head, body);
-      box.appendChild(section);
+      card.append(name, age, present);
+      card.addEventListener('click', () => showGroup(bucket.id));
+      box.appendChild(card);
     });
-
-    // یادآوری ساخت گروه اگر هنوز گروهی نیست
-    if (!state.groups.length) {
-      const note = document.createElement('p');
-      note.className = 'group-note';
-      note.textContent = 'هنوز گروهی ساخته نشده؛ همهٔ بچه‌ها زیر «بدون گروه» هستند. ';
-      const link = document.createElement('button');
-      link.type = 'button';
-      link.textContent = 'ساخت گروه در صفحهٔ گروه‌ها';
-      link.addEventListener('click', () => { window.location.href = 'groups.html'; });
-      note.appendChild(link);
-      box.appendChild(note);
-    }
   }
 
-  function renderAll() {
+  /* ---------- یک سلول زمان (ورود یا خروج) ---------- */
+  function buildTimeCell(child, field, rec) {
+    const td = document.createElement('td');
+    td.className = 'cell-time';
+
+    if (!rec[field]) {
+      const dash = document.createElement('span');
+      dash.className = 'time-dash';
+      dash.textContent = '—';
+      td.appendChild(dash);
+      return td;
+    }
+
+    const wrap = document.createElement('span');
+    wrap.className = 'time-value';
+
+    const time = document.createElement('span');
+    time.className = 'num';
+    time.textContent = fa(rec[field]);
+
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'time-clear';
+    clear.textContent = '×';
+    clear.title = field === 'in' ? 'پاک کردن ورود' : 'پاک کردن خروج';
+    clear.setAttribute('aria-label',
+      'پاک کردن ' + (field === 'in' ? 'ورود' : 'خروج') + ' ' + child.name);
+    clear.addEventListener('click', () => {
+      MahdyarData.setCheckin(state, child, field, false, todayKey);
+      MahdyarData.saveState(state);
+      render();
+      toast((field === 'in' ? 'ورود ' : 'خروج ') + child.name + ' پاک شد.');
+    });
+
+    wrap.append(time, clear);
+    td.appendChild(wrap);
+    return td;
+  }
+
+  /* ---------- ستون «ثبت زمان»: یک دکمهٔ اصلی ---------- */
+  function buildActionCell(child, rec) {
+    const td = document.createElement('td');
+
+    if (!rec.in) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'action-btn action-btn--in';
+      btn.dataset.action = 'in';
+      btn.textContent = 'ورود';
+      btn.setAttribute('aria-label', 'ثبت ورود ' + child.name);
+      btn.addEventListener('click', () => {
+        MahdyarData.setCheckin(state, child, 'in', true, todayKey);
+        MahdyarData.saveState(state);
+        render();
+        toast('ورود ' + child.name + ' ساعت ' + fa(MahdyarData.getCheckin(state, child.id, todayKey).in) + ' ثبت شد.');
+      });
+      td.appendChild(btn);
+      return td;
+    }
+
+    if (!rec.out) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'action-btn action-btn--out';
+      btn.dataset.action = 'out';
+      btn.textContent = 'خروج';
+      btn.setAttribute('aria-label', 'ثبت خروج ' + child.name);
+      btn.addEventListener('click', () => {
+        MahdyarData.setCheckin(state, child, 'out', true, todayKey);
+        MahdyarData.saveState(state);
+        render();
+        toast('خروج ' + child.name + ' ساعت ' + fa(MahdyarData.getCheckin(state, child.id, todayKey).out) + ' ثبت شد.');
+      });
+      td.appendChild(btn);
+      return td;
+    }
+
+    const done = document.createElement('span');
+    done.className = 'action-done';
+    done.innerHTML = '<span aria-hidden="true">✓</span> ثبت شد';
+    td.appendChild(done);
+    return td;
+  }
+
+  /* ---------- ستون «امروز»: تیک / ضربدر ---------- */
+  function buildTodayCell(child, rec) {
+    const td = document.createElement('td');
+
+    const pair = document.createElement('div');
+    pair.className = 'day-pair';
+    pair.setAttribute('role', 'group');
+    pair.setAttribute('aria-label', 'وضعیت امروز ' + child.name);
+
+    const yesOn = MahdyarData.isPresent(rec);
+    const noOn = rec.present === false;
+
+    const yes = document.createElement('button');
+    yes.type = 'button';
+    yes.className = 'day-btn day-btn--yes' + (yesOn ? ' is-on' : '');
+    yes.dataset.mark = 'yes';
+    yes.textContent = '✓';
+    yes.title = yesOn ? 'برداشتن تیک حضور' : 'علامت حاضر';
+    yes.setAttribute('aria-label', (yesOn ? 'برداشتن تیک حضور ' : 'حاضر کردن ') + child.name);
+    yes.setAttribute('aria-pressed', yesOn ? 'true' : 'false');
+    yes.addEventListener('click', () => {
+      MahdyarData.setPresent(state, child, rec.present === true ? null : true, todayKey);
+      MahdyarData.saveState(state);
+      render();
+      toast(yesOn ? 'تیک حضور ' + child.name + ' برداشته شد.' : child.name + ' امروز حاضر شد.');
+    });
+
+    const no = document.createElement('button');
+    no.type = 'button';
+    no.className = 'day-btn day-btn--no' + (noOn ? ' is-on' : '');
+    no.dataset.mark = 'no';
+    no.textContent = '✕';
+    no.title = noOn ? 'برداشتن ضربدر غیبت' : 'علامت غایب';
+    no.setAttribute('aria-label', (noOn ? 'برداشتن ضربدر غیبت ' : 'غایب کردن ') + child.name);
+    no.setAttribute('aria-pressed', noOn ? 'true' : 'false');
+    no.addEventListener('click', () => {
+      MahdyarData.setPresent(state, child, rec.present === false ? null : false, todayKey);
+      MahdyarData.saveState(state);
+      render();
+      toast(noOn ? 'ضربدر غیبت ' + child.name + ' برداشته شد.' : child.name + ' امروز غایب شد.');
+    });
+
+    pair.append(yes, no);
+    td.appendChild(pair);
+    return td;
+  }
+
+  /* ---------- جدول اعضای گروه ---------- */
+  function renderMembersView(bucket) {
+    const title = $('#groupTitle');
+    const count = $('#groupCount');
+    const tbody = $('#memberRows');
+    const empty = $('#membersEmpty');
+    if (!tbody) return;
+
+    if (title) title.textContent = bucket.name;
+    if (count) count.textContent = fa(bucket.children.length) + ' کودک';
+
+    tbody.innerHTML = '';
+    const ck = (state.daily[todayKey] && state.daily[todayKey].checkin) || {};
+
+    if (!bucket.children.length) {
+      if (empty) empty.hidden = false;
+      return;
+    }
+    if (empty) empty.hidden = true;
+
+    bucket.children.forEach((child) => {
+      const rec = ck[child.id] || {};
+      const tr = document.createElement('tr');
+
+      const nameTd = document.createElement('td');
+      nameTd.className = 'checkin-name';
+      nameTd.textContent = child.name;
+
+      tr.append(
+        nameTd,
+        buildTimeCell(child, 'in', rec),
+        buildTimeCell(child, 'out', rec),
+        buildActionCell(child, rec),
+        buildTodayCell(child, rec)
+      );
+      tbody.appendChild(tr);
+    });
+  }
+
+  /* ---------- رندر کامل بر اساس حالت ---------- */
+  function render() {
     renderBadge();
-    renderGroups();
+
+    const buckets = groupBuckets();
+    const wanted = selectedGroupHash();
+    const bucket = wanted ? buckets.find((b) => b.id === wanted) : null;
+
+    const groupsView = $('#groupsView');
+    const membersView = $('#membersView');
+
+    if (bucket) {
+      if (groupsView) groupsView.hidden = true;
+      if (membersView) membersView.hidden = false;
+      renderMembersView(bucket);
+    } else {
+      if (membersView) membersView.hidden = true;
+      if (groupsView) groupsView.hidden = false;
+      renderGroupsView(buckets);
+    }
   }
 
   /* ---------- منو و خروج ---------- */
@@ -296,12 +343,19 @@
       button.addEventListener('click', () => {
         const key = button.dataset.menu;
         if (PAGES[key]) {
+          window.location.hash = '';
           window.location.href = PAGES[key];
           return;
         }
         toast('بخش «' + (LABELS[key] || key) + '» هنوز ساخته نشده است.');
       });
     });
+  }
+
+  function bindBack() {
+    const back = $('#backToGroups');
+    if (!back) return;
+    back.addEventListener('click', () => showGroup(null));
   }
 
   function bindLogout() {
@@ -325,9 +379,12 @@
     if (logout) logout.lastChild.textContent = ' خروج (' + session.name + ')';
   }
 
+  window.addEventListener('hashchange', render);
+
   renderHeader();
-  renderAll();
+  render();
   bindMenu();
+  bindBack();
   bindLogout();
   applySession();
 })();

@@ -1,274 +1,68 @@
 /* ==========================================================================
    مهدیار — پنل مدیریت: صفحهٔ «ورود و خروج»
+   حالت ۱: انتخاب گروه — حالت ۲: جدول اعضای گروه
    ========================================================================== */
-
-.checkin-card {
-  padding: 18px 20px 14px;
-  border-radius: 16px;
-  background: #fff;
-  border: 1px solid #e6ebf4;
-  box-shadow: 0 3px 10px rgba(20, 33, 61, .05);
-}
 
 .checkin-hint {
   margin-bottom: 14px;
-  font-size: 12.5px;
-  color: #6a7690;
-  line-height: 1.9;
+  font-size: 13px;
+  color: #4b5875;
 }
 
-.group-accordion {
+/* ---------- کارت‌های انتخاب گروه ---------- */
+.group-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.group-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.group-acc {
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 16px 18px 14px;
   border: 1px solid #dfe7f4;
   border-radius: 14px;
-  background: #fbfcff;
-  overflow: hidden;
-  transition: border-color .18s var(--ease), box-shadow .18s var(--ease);
-}
-
-.group-acc--open {
-  border-color: #bfd5fe;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, .08);
-}
-
-.group-acc__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  padding: 13px 16px;
-  border: 0;
-  background: transparent;
-  text-align: right;
-  cursor: pointer;
-  transition: background .15s var(--ease);
-}
-
-.group-acc__head:hover {
-  background: #f1f6ff;
-}
-
-.group-acc__info {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.group-acc__title {
-  font-size: 15px;
-  font-weight: 800;
-  color: #14213d;
-}
-
-.group-acc__meta {
-  font-size: 12px;
-  color: #6a7690;
-}
-
-.group-acc__side {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 0 0 auto;
-}
-
-.group-acc__present {
-  padding: 4px 12px;
-  border-radius: 9px;
-  background: #dcfce7;
-  color: #15803d;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.group-acc__chev {
-  width: 18px;
-  height: 18px;
-  color: #6a7690;
-  transition: transform .2s var(--ease);
-}
-
-.group-acc--open .group-acc__chev {
-  transform: rotate(180deg);
-}
-
-.group-acc__body {
-  display: none;
-  padding: 0 14px 12px;
-}
-
-.group-acc--open .group-acc__body {
-  display: block;
-  animation: dropIn .25s var(--ease);
-}
-
-@keyframes dropIn {
-  from { opacity: 0; transform: translateY(-6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.group-acc__empty {
-  padding: 12px 4px 4px;
-  font-size: 12.5px;
-  color: #6a7690;
-}
-
-.checkin-scroll {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.checkin-table {
-  width: 100%;
-  min-width: 520px;
-  border-collapse: collapse;
-}
-
-.checkin-table thead th {
-  padding: 10px 12px;
-  border-bottom: 1px solid #e6ebf4;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #3a4a6b;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.checkin-table thead th.col-time {
-  width: 170px;
-  text-align: center;
-}
-
-.checkin-table tbody td {
-  padding: 11px 12px;
-  border-bottom: 1px solid #eef2f8;
-  font-size: 14px;
-  color: #24324f;
-  vertical-align: middle;
-}
-
-.checkin-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.checkin-table tbody tr:hover {
-  background: #f8fbff;
-}
-
-.checkin-name {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  flex-wrap: wrap;
-}
-
-.checkin-name__text {
-  font-weight: 700;
-  color: #14213d;
-}
-
-.age-chip {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 9px;
-  background: #dbe8fe;
-  color: #1d4ed8;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.checkin-cell {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-
-.checkin-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border: 1.5px dashed #b9c6dd;
-  border-radius: 10px;
   background: #fff;
-  color: #4b5875;
-  font-size: 12.5px;
-  font-weight: 600;
+  box-shadow: 0 3px 10px rgba(20, 33, 61, .05);
+  text-align: right;
   cursor: pointer;
-  transition: border-color .15s, color .15s, background .15s;
+  transition: transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s var(--ease);
 }
 
-.checkin-toggle:hover:not(:disabled) {
-  border-color: #2563eb;
-  color: #1d4ed8;
-  background: #f1f6ff;
+.group-card:hover {
+  transform: translateY(-2px);
+  border-color: #bfd5fe;
+  box-shadow: 0 10px 22px rgba(37, 99, 235, .1);
 }
 
-.checkin-toggle--in:hover:not(:disabled) {
-  border-color: #16a34a;
-  color: #15803d;
-  background: #f0fdf4;
+.group-card__name {
+  font-size: 17px;
+  font-weight: 800;
+  color: #14213d;
 }
 
-.checkin-toggle:disabled {
-  opacity: .45;
-  cursor: not-allowed;
+.group-card__age {
+  font-size: 12.5px;
+  color: #6a7690;
 }
 
-.checkin-done {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 10px;
+.group-card__present {
+  margin-top: 6px;
   font-size: 12.5px;
   font-weight: 700;
+  color: #2563eb;
 }
 
-.checkin-done--in {
-  background: #dcfce7;
-  color: #15803d;
+.group-card--none {
+  border-style: dashed;
 }
 
-.checkin-done--out {
-  background: #dbe8fe;
-  color: #1d4ed8;
-}
-
-.checkin-done__tick {
-  font-size: 13px;
-  line-height: 1;
-}
-
-.checkin-clear {
-  display: inline-grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: 8px;
-  background: #fee2e2;
-  color: #dc2626;
-  font-size: 15px;
-  font-weight: 800;
-  line-height: 1;
-  cursor: pointer;
-  transition: background .15s;
-}
-
-.checkin-clear:hover {
-  background: #fecaca;
+.group-card--none .group-card__present {
+  color: #6a7690;
+  font-weight: 500;
 }
 
 .checkin-empty {
@@ -281,19 +75,11 @@
 .checkin-empty__sub {
   margin-top: 4px;
   font-size: 12.5px;
+  line-height: 1.9;
   color: #6a7690;
 }
 
-.group-note {
-  margin-top: 14px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: #f1f6ff;
-  font-size: 12.5px;
-  color: #1d4ed8;
-}
-
-.group-note button {
+.inline-link {
   border: 0;
   background: none;
   padding: 0;
@@ -303,8 +89,253 @@
   cursor: pointer;
 }
 
+/* ---------- کارت اعضای گروه ---------- */
+.members-card {
+  padding: 16px 20px 14px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #e6ebf4;
+  box-shadow: 0 3px 10px rgba(20, 33, 61, .05);
+}
+
+.members-top {
+  margin-bottom: 2px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.members-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.members-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #14213d;
+}
+
+.members-count {
+  font-size: 12.5px;
+  color: #6a7690;
+}
+
+.members-empty {
+  padding: 20px 0 12px;
+  text-align: center;
+  font-size: 13px;
+  color: #6a7690;
+}
+
+/* ---------- جدول ---------- */
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.checkin-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+}
+
+.checkin-table thead th {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e6ebf4;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #3a4a6b;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.checkin-table thead th:first-child {
+  text-align: right;
+}
+
+.checkin-table tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #eef2f8;
+  font-size: 14px;
+  color: #24324f;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.checkin-table tbody td:first-child {
+  text-align: right;
+}
+
+.checkin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.checkin-table tbody tr:hover {
+  background: #f8fbff;
+}
+
+.checkin-name {
+  font-weight: 700;
+  color: #14213d;
+  white-space: nowrap;
+}
+
+/* ستون‌های ورود و خروج */
+.cell-time {
+  white-space: nowrap;
+}
+
+.time-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: #14213d;
+}
+
+.time-dash {
+  color: #b3bfd4;
+}
+
+.time-clear {
+  display: inline-grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: #f1f5fb;
+  color: #8391ab;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+
+.time-clear:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* ستون ثبت زمان — دکمهٔ اصلی */
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
+  padding: 7px 18px;
+  border: 0;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .15s var(--ease), box-shadow .15s var(--ease), opacity .15s;
+}
+
+.action-btn:hover {
+  transform: translateY(-1px);
+}
+
+.action-btn--in {
+  background: #2563eb;
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, .25);
+}
+
+.action-btn--out {
+  background: #facc15;
+  color: #4a3a00;
+  box-shadow: 0 6px 14px rgba(234, 179, 8, .28);
+}
+
+.action-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ستون امروز — تیک / ضربدر */
+.day-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.day-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1.5px solid #d5deec;
+  border-radius: 9px;
+  background: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s, transform .15s var(--ease);
+}
+
+.day-btn:hover {
+  transform: translateY(-1px);
+}
+
+.day-btn--yes {
+  color: #9fb0c9;
+}
+
+.day-btn--no {
+  color: #9fb0c9;
+}
+
+.day-btn--yes.is-on {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #fff;
+  box-shadow: 0 5px 12px rgba(22, 163, 74, .28);
+}
+
+.day-btn--no.is-on {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #fff;
+  box-shadow: 0 5px 12px rgba(239, 68, 68, .25);
+}
+
+/* ---------- واکنش‌گرایی ---------- */
 @media (max-width: 860px) {
-  .checkin-card {
+  .members-card {
     padding: 14px 14px 10px;
+  }
+
+  .group-pick {
+    grid-template-columns: 1fr;
   }
 }
