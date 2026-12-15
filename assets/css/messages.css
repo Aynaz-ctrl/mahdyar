@@ -3,6 +3,26 @@
    گفتگوی جداگانه برای هر کودک + فرم پاسخ مدیر
    ========================================================================== */
 
+.checkin-hint {
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: #4b5875;
+}
+
+.checkin-empty {
+  padding: 26px 0 18px;
+  text-align: center;
+  font-size: 14px;
+  color: #3a4a6b;
+}
+
+.checkin-empty__sub {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.9;
+  color: #6a7690;
+}
+
 .conv-list {
   display: flex;
   flex-direction: column;

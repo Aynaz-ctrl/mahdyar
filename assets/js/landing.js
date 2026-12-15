@@ -235,6 +235,12 @@
       go.className = 'btn role__go';
       go.href = 'child.html';
       go.textContent = 'رفتن به پنل کودک (ورود و خروج، پروفایل، شهریه، پیام‌ها)';
+    } else {
+      // مدیر بعد از ورود، اگر به صفحهٔ اول برگردد، راهی برای بازگشت به پنل مدیریت داشته باشد
+      go = document.createElement('a');
+      go.className = 'btn role__go';
+      go.href = 'dashboard.html';
+      go.textContent = 'رفتن به پنل مدیریت';
     }
 
     const back = document.createElement('button');

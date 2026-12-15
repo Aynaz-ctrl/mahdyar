@@ -24,7 +24,7 @@
   const $ = (sel) => document.querySelector(sel);
   const fa = (n) => Jalali.toFa(n);
 
-  const state = MahdyarData.getState();
+  let state = MahdyarData.getState();
 
   /* ---------- پیام شناور ---------- */
   let toastTimer = null;
@@ -340,6 +340,13 @@
   }
 
   window.addEventListener('hashchange', render);
+
+  // اگر کودک در تب دیگری عکس رسید فرستاد، همین صفحه بدون بارگذاری دوباره به‌روز می‌شود
+  window.addEventListener('storage', (event) => {
+    if (event.key !== null && event.key !== MahdyarData.STORAGE_KEY) return;
+    state = MahdyarData.getState();
+    render();
+  });
 
   renderHeader();
   render();

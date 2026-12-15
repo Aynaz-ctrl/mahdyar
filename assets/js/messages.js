@@ -20,7 +20,7 @@
   const $ = (sel) => document.querySelector(sel);
   const fa = (n) => Jalali.toFa(n);
 
-  const state = MahdyarData.getState();
+  let state = MahdyarData.getState();
 
   // پیام‌هایی که تازه بوده‌اند، برای نشان «جدید» در همین نمایش
   let newIds = {};
@@ -297,6 +297,15 @@
     const logout = $('#logoutBtn');
     if (logout) logout.lastChild.textContent = ' خروج (' + session.name + ')';
   }
+
+  /* اگر کودک در تب دیگری پیام تازه بفرستد، همین صفحه بی‌نیاز به بارگذاری دوباره به‌روز می‌شود */
+  window.addEventListener('storage', (event) => {
+    if (event.key !== null && event.key !== MahdyarData.STORAGE_KEY) return;
+    state = MahdyarData.getState();
+    MahdyarData.unreadForManager(state).forEach((m) => { newIds[m.id] = true; });
+    markedRead = false;
+    render();
+  });
 
   renderHeader();
   render();

@@ -851,6 +851,15 @@
     window.addEventListener('hashchange', render);
   }
 
+  /* ---------- هماهنگی با تب‌های دیگر ----------
+     اگر مدیر در تب دیگری پاسخ بدهد یا پرداخت را عوض کند، همین صفحه
+     بدون نیاز به بارگذاری دوباره به‌روز می‌شود. */
+  window.addEventListener('storage', (event) => {
+    if (event.key !== null && event.key !== MahdyarData.STORAGE_KEY) return;
+    state = MahdyarData.getState();
+    render();
+  });
+
   bindNav();
   bindCheckin();
   bindProfile();

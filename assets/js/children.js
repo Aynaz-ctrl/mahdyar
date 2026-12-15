@@ -227,6 +227,12 @@
 
     if (!ok) return null;
 
+    // از ثبت دوبارهٔ کودکی که با همین نام و شماره قبلاً ثبت شده جلوگیری می‌شود
+    if (MahdyarData.findChild(state, nameValue, phoneValue)) {
+      setError('newChildName', 'کودکی با همین نام و شمارهٔ تماس قبلاً ثبت شده است.');
+      return null;
+    }
+
     const groupSelect = $('#newChildGroup');
     return {
       name: nameValue,
